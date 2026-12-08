@@ -90,7 +90,7 @@ The Markdown files in `src/patterns/` are the human-readable detection rules:
 
 ### `output/scan_results/`
 
-Contains timestamped scan snapshots and their metadata sidecars. Scan JSON files are arrays of repository records. A scanned record typically includes repository identity, declared frameworks, status/error, scan time, file counts, `radar_summary`, `other_findings`, and framework comparison data.
+Contains timestamped scan snapshots and their metadata sidecars. Only the scan the paper reports is committed: `s2_v4_merged.json.gz`, the S2 corpus (1,867 repositories) scanned on 2026-12-08, gzipped. `aggregate.py`, `merge_shards.py` and `make_figures.py` read `.gz` files directly; everything else here is git-ignored. Scan JSON files are arrays of repository records. A scanned record typically includes repository identity, declared frameworks, status/error, scan time, file counts, `radar_summary`, `other_findings`, and framework comparison data.
 
 Every confirmed element is listed once, in `radar_summary`, with its evidence: `agent_evidence`, `custom_agent_evidence`, `store_evidence`, `rag_interaction_evidence`, `tool_definition_sites`, `tool_interaction_evidence`, `tool_definition_evidence` (unconfirmed tool-definition markers) and `skill_evidence`. `other_findings` holds what is not counted anywhere else: calls on agents (`call`) and the unconfirmed markers for hand-rolled tool registrations (`tool_use` with no framework) and agent abstractions (`agent_marker`).
 
@@ -125,7 +125,7 @@ Files ending in `.meta.json` contain provenance and progress information such as
 
 ### `output/aggregate_results/`
 
-Contains summaries created by `aggregate.py`:
+Contains summaries created by `aggregate.py`. The committed `s2_v4*` files are built from `s2_v4_merged.json.gz` without `--require-instantiation`; `output/figures/` holds the charts `analysis/make_figures.py` makes from the same scan.
 
 - `app_corpus_totals*.json`: corpus-wide totals for scanned/failed repositories, agents, tools, skills, stores, RAG repositories, and related counts, plus `distributions` (for each count, how many repositories have each value), ready for histograms.
 - `out*.csv`: one row per counted repository with `repo_name`, `repo_url`, `stars`, `n_agents`, `n_custom_agents`, `n_tools`, `n_skills`, `n_tool_definition_markers`, `has_rag`, `n_stores`, the RAG and tool interaction counts (`n_rag_writes`, `n_rag_reads`, `n_rag_interactions`, `n_tool_definitions`, `n_tool_interactions`, `n_tool_bindings`, `n_tool_invocations`, `n_mcp_tool_calls`), and `passes_instantiation_filter`. This is the file to build per-repository charts from.

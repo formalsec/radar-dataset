@@ -1,0 +1,1948 @@
+{
+  "rag_read": {
+    "Chroma": {
+      ".query(": {
+        "occurrences": 104,
+        "repos": 69
+      },
+      ".get(": {
+        "occurrences": 92,
+        "repos": 37
+      }
+    },
+    "Classmethod Factory": {
+      ".query(": {
+        "occurrences": 11,
+        "repos": 6
+      },
+      ".as_retriever(": {
+        "occurrences": 1,
+        "repos": 1
+      }
+    },
+    "LangChain": {
+      ".as_retriever(": {
+        "occurrences": 163,
+        "repos": 94
+      },
+      ".similarity_search(": {
+        "occurrences": 78,
+        "repos": 44
+      },
+      ".invoke(": {
+        "occurrences": 42,
+        "repos": 17
+      },
+      ".similarity_search_with_score(": {
+        "occurrences": 35,
+        "repos": 22
+      },
+      ".asRetriever(": {
+        "occurrences": 14,
+        "repos": 9
+      },
+      ".get_relevant_documents(": {
+        "occurrences": 13,
+        "repos": 11
+      },
+      ".get(": {
+        "occurrences": 13,
+        "repos": 6
+      },
+      ".similaritySearch(": {
+        "occurrences": 9,
+        "repos": 6
+      },
+      ".query(": {
+        "occurrences": 4,
+        "repos": 2
+      },
+      ".search(": {
+        "occurrences": 2,
+        "repos": 2
+      }
+    },
+    "LlamaIndex": {
+      ".as_retriever(": {
+        "occurrences": 18,
+        "repos": 10
+      },
+      ".query(": {
+        "occurrences": 17,
+        "repos": 10
+      },
+      ".retrieve(": {
+        "occurrences": 12,
+        "repos": 8
+      }
+    },
+    "Mem0": {
+      ".search(": {
+        "occurrences": 6,
+        "repos": 4
+      },
+      ".get_all(": {
+        "occurrences": 6,
+        "repos": 3
+      },
+      ".get(": {
+        "occurrences": 1,
+        "repos": 1
+      }
+    },
+    "Milvus": {
+      ".query(": {
+        "occurrences": 20,
+        "repos": 6
+      },
+      ".search(": {
+        "occurrences": 11,
+        "repos": 8
+      }
+    },
+    "Pinecone": {
+      ".query(": {
+        "occurrences": 26,
+        "repos": 15
+      },
+      ".fetch(": {
+        "occurrences": 12,
+        "repos": 4
+      }
+    },
+    "Qdrant": {
+      ".search(": {
+        "occurrences": 135,
+        "repos": 27
+      },
+      ".scroll(": {
+        "occurrences": 43,
+        "repos": 21
+      },
+      ".query_points(": {
+        "occurrences": 33,
+        "repos": 20
+      },
+      ".retrieve(": {
+        "occurrences": 27,
+        "repos": 18
+      },
+      ".query(": {
+        "occurrences": 5,
+        "repos": 5
+      },
+      ".get(": {
+        "occurrences": 3,
+        "repos": 2
+      }
+    },
+    "Weaviate": {
+      ".get(": {
+        "occurrences": 20,
+        "repos": 5
+      }
+    },
+    "Zep": {
+      ".search(": {
+        "occurrences": 3,
+        "repos": 1
+      }
+    }
+  },
+  "rag_store": {
+    "Chroma": {
+      "chromadb.PersistentClient(": {
+        "occurrences": 121,
+        "repos": 74
+      },
+      "chromadb.Client(": {
+        "occurrences": 34,
+        "repos": 20
+      },
+      "chromadb.HttpClient(": {
+        "occurrences": 16,
+        "repos": 11
+      },
+      "PersistentClient(": {
+        "occurrences": 9,
+        "repos": 9
+      },
+      "new ChromaClient(": {
+        "occurrences": 8,
+        "repos": 5
+      },
+      "chromadb.EphemeralClient(": {
+        "occurrences": 8,
+        "repos": 7
+      },
+      "HttpClient(": {
+        "occurrences": 2,
+        "repos": 2
+      },
+      "Client(": {
+        "occurrences": 2,
+        "repos": 2
+      },
+      "EphemeralClient(": {
+        "occurrences": 1,
+        "repos": 1
+      },
+      "AsyncHttpClient(": {
+        "occurrences": 1,
+        "repos": 1
+      },
+      "CloudClient(": {
+        "occurrences": 1,
+        "repos": 1
+      },
+      "chromadb.AsyncHttpClient(": {
+        "occurrences": 1,
+        "repos": 1
+      },
+      "chromadb.CloudClient(": {
+        "occurrences": 1,
+        "repos": 1
+      }
+    },
+    "Classmethod Factory": {
+      "BM25Retriever.from_documents(": {
+        "occurrences": 8,
+        "repos": 6
+      },
+      "BM25Retriever.from_texts(": {
+        "occurrences": 5,
+        "repos": 4
+      },
+      "GPTSimpleVectorIndex.from_documents(": {
+        "occurrences": 5,
+        "repos": 2
+      },
+      "self.vector_store.from_documents(": {
+        "occurrences": 4,
+        "repos": 1
+      },
+      "Vocabulary.from_texts(": {
+        "occurrences": 4,
+        "repos": 1
+      },
+      "KnowledgeGraphIndex.from_documents(": {
+        "occurrences": 4,
+        "repos": 2
+      },
+      "GPTListIndex.from_documents(": {
+        "occurrences": 3,
+        "repos": 3
+      },
+      "self.keyword_store.from_documents(": {
+        "occurrences": 2,
+        "repos": 1
+      },
+      "__get_faiss_vectorstore__().from_documents(": {
+        "occurrences": 2,
+        "repos": 1
+      },
+      "SVMRetriever.from_texts(": {
+        "occurrences": 2,
+        "repos": 2
+      },
+      "SummaryIndex.from_documents(": {
+        "occurrences": 1,
+        "repos": 1
+      },
+      "SSDB.from_documents(": {
+        "occurrences": 1,
+        "repos": 1
+      },
+      "cls.from_texts(": {
+        "occurrences": 1,
+        "repos": 1
+      },
+      "anchors.Vocabulary.from_texts(": {
+        "occurrences": 1,
+        "repos": 1
+      },
+      "FAISS.from_documents(": {
+        "occurrences": 1,
+        "repos": 1
+      },
+      "self._store.from_documents(": {
+        "occurrences": 1,
+        "repos": 1
+      },
+      "KNNRetriever.from_texts(": {
+        "occurrences": 1,
+        "repos": 1
+      },
+      "SimpleTextRetriever.from_texts(": {
+        "occurrences": 1,
+        "repos": 1
+      },
+      "VectorStoreIndex.from_documents(": {
+        "occurrences": 1,
+        "repos": 1
+      }
+    },
+    "LangChain": {
+      "FAISS.from_documents(": {
+        "occurrences": 79,
+        "repos": 55
+      },
+      "Chroma(": {
+        "occurrences": 78,
+        "repos": 52
+      },
+      "Chroma.from_documents(": {
+        "occurrences": 74,
+        "repos": 53
+      },
+      "FAISS.load_local(": {
+        "occurrences": 47,
+        "repos": 29
+      },
+      "FAISS.from_texts(": {
+        "occurrences": 42,
+        "repos": 20
+      },
+      "QdrantVectorStore(": {
+        "occurrences": 24,
+        "repos": 9
+      },
+      "Milvus(": {
+        "occurrences": 14,
+        "repos": 9
+      },
+      "Qdrant(": {
+        "occurrences": 11,
+        "repos": 7
+      },
+      "PGVector(": {
+        "occurrences": 11,
+        "repos": 8
+      },
+      "PineconeStore.fromExistingIndex(": {
+        "occurrences": 11,
+        "repos": 9
+      },
+      "ElasticsearchStore(": {
+        "occurrences": 8,
+        "repos": 4
+      },
+      "OpenSearchVectorSearch(": {
+        "occurrences": 8,
+        "repos": 3
+      },
+      "MongoDBAtlasVectorSearch(": {
+        "occurrences": 8,
+        "repos": 3
+      },
+      "chroma.Chroma(": {
+        "occurrences": 8,
+        "repos": 2
+      },
+      "new SupabaseVectorStore(": {
+        "occurrences": 6,
+        "repos": 4
+      },
+      "FAISS(": {
+        "occurrences": 6,
+        "repos": 6
+      },
+      "PineconeVectorStore(": {
+        "occurrences": 6,
+        "repos": 5
+      },
+      "HNSWLib.load(": {
+        "occurrences": 6,
+        "repos": 3
+      },
+      "PineconeStore.fromDocuments(": {
+        "occurrences": 5,
+        "repos": 5
+      },
+      "InMemoryVectorStore.from_documents(": {
+        "occurrences": 5,
+        "repos": 3
+      },
+      "HNSWLib.fromDocuments(": {
+        "occurrences": 5,
+        "repos": 4
+      },
+      "Chroma.from_texts(": {
+        "occurrences": 5,
+        "repos": 2
+      },
+      "new Chroma(": {
+        "occurrences": 4,
+        "repos": 3
+      },
+      "MemoryVectorStore.fromDocuments(": {
+        "occurrences": 4,
+        "repos": 3
+      },
+      "FaissStore.load(": {
+        "occurrences": 4,
+        "repos": 2
+      },
+      "DocArrayInMemorySearch.from_documents(": {
+        "occurrences": 3,
+        "repos": 2
+      },
+      "InMemoryVectorStore.load(": {
+        "occurrences": 3,
+        "repos": 2
+      },
+      "new HNSWLib(": {
+        "occurrences": 3,
+        "repos": 1
+      },
+      "ElasticsearchStore.from_texts(": {
+        "occurrences": 2,
+        "repos": 2
+      },
+      "ElasticsearchStore.from_documents(": {
+        "occurrences": 2,
+        "repos": 2
+      },
+      "Pinecone.from_existing_index(": {
+        "occurrences": 2,
+        "repos": 2
+      },
+      "AzureSearch(": {
+        "occurrences": 2,
+        "repos": 2
+      },
+      "SupabaseVectorStore.fromDocuments(": {
+        "occurrences": 2,
+        "repos": 2
+      },
+      "Milvus.from_documents(": {
+        "occurrences": 2,
+        "repos": 1
+      },
+      "InMemoryVectorStore(": {
+        "occurrences": 2,
+        "repos": 2
+      },
+      "SupabaseVectorStore(": {
+        "occurrences": 2,
+        "repos": 2
+      },
+      "Qdrant.from_documents(": {
+        "occurrences": 2,
+        "repos": 1
+      },
+      "new MemoryVectorStore(": {
+        "occurrences": 2,
+        "repos": 1
+      },
+      "PGVector.from_documents(": {
+        "occurrences": 2,
+        "repos": 2
+      },
+      "new AzureAISearchVectorStore(": {
+        "occurrences": 2,
+        "repos": 1
+      },
+      "new FaissStore(": {
+        "occurrences": 2,
+        "repos": 1
+      },
+      "PGVecto_rs(": {
+        "occurrences": 1,
+        "repos": 1
+      },
+      "Zilliz(": {
+        "occurrences": 1,
+        "repos": 1
+      },
+      "Weaviate.from_documents(": {
+        "occurrences": 1,
+        "repos": 1
+      },
+      "Weaviate(": {
+        "occurrences": 1,
+        "repos": 1
+      },
+      "SingleStoreVectorStore(": {
+        "occurrences": 1,
+        "repos": 1
+      },
+      "new Milvus(": {
+        "occurrences": 1,
+        "repos": 1
+      },
+      "MemoryVectorStore.fromTexts(": {
+        "occurrences": 1,
+        "repos": 1
+      },
+      "InMemoryVectorStore.afrom_documents(": {
+        "occurrences": 1,
+        "repos": 1
+      },
+      "PGVectorStore.afrom_documents(": {
+        "occurrences": 1,
+        "repos": 1
+      },
+      "FaissStore.fromDocuments(": {
+        "occurrences": 1,
+        "repos": 1
+      },
+      "SupabaseVectorStore.from_documents(": {
+        "occurrences": 1,
+        "repos": 1
+      },
+      "Pinecone.from_documents(": {
+        "occurrences": 1,
+        "repos": 1
+      },
+      "DeepLake(": {
+        "occurrences": 1,
+        "repos": 1
+      },
+      "DeepLake.from_texts(": {
+        "occurrences": 1,
+        "repos": 1
+      },
+      "new VoyVectorStore(": {
+        "occurrences": 1,
+        "repos": 1
+      },
+      "WeaviateStore.fromExistingIndex(": {
+        "occurrences": 1,
+        "repos": 1
+      },
+      "WeaviateStore.fromDocuments(": {
+        "occurrences": 1,
+        "repos": 1
+      },
+      "ElasticKnnSearch(": {
+        "occurrences": 1,
+        "repos": 1
+      },
+      "LanceDB(": {
+        "occurrences": 1,
+        "repos": 1
+      },
+      "vectorstores.Chroma(": {
+        "occurrences": 1,
+        "repos": 1
+      },
+      "chroma.Chroma.from_documents(": {
+        "occurrences": 1,
+        "repos": 1
+      },
+      "SupabaseVectorStore.fromTexts(": {
+        "occurrences": 1,
+        "repos": 1
+      },
+      "Chroma.fromExistingCollection(": {
+        "occurrences": 1,
+        "repos": 1
+      },
+      "Chroma.fromDocuments(": {
+        "occurrences": 1,
+        "repos": 1
+      },
+      "InMemoryVectorStore.from_texts(": {
+        "occurrences": 1,
+        "repos": 1
+      },
+      "Qdrant.from_texts(": {
+        "occurrences": 1,
+        "repos": 1
+      }
+    },
+    "LlamaIndex": {
+      "SimpleDirectoryReader(": {
+        "occurrences": 33,
+        "repos": 22
+      },
+      "VectorStoreIndex.from_documents(": {
+        "occurrences": 22,
+        "repos": 17
+      },
+      "VectorStoreIndex(": {
+        "occurrences": 21,
+        "repos": 15
+      },
+      "QdrantVectorStore(": {
+        "occurrences": 15,
+        "repos": 10
+      },
+      "VectorStoreIndex.from_vector_store(": {
+        "occurrences": 15,
+        "repos": 9
+      },
+      "ChromaVectorStore(": {
+        "occurrences": 9,
+        "repos": 7
+      },
+      "PineconeVectorStore(": {
+        "occurrences": 6,
+        "repos": 4
+      },
+      "GPTVectorStoreIndex.from_documents(": {
+        "occurrences": 6,
+        "repos": 1
+      },
+      "SimpleVectorStore(": {
+        "occurrences": 5,
+        "repos": 3
+      },
+      "LanceDBVectorStore(": {
+        "occurrences": 2,
+        "repos": 2
+      },
+      "ChromaVectorStore.from_params(": {
+        "occurrences": 2,
+        "repos": 1
+      },
+      "MilvusVectorStore(": {
+        "occurrences": 2,
+        "repos": 2
+      },
+      "ElasticsearchStore(": {
+        "occurrences": 2,
+        "repos": 2
+      },
+      "PGVectorStore.from_params(": {
+        "occurrences": 2,
+        "repos": 2
+      },
+      "MultiModalVectorStoreIndex.from_documents(": {
+        "occurrences": 1,
+        "repos": 1
+      },
+      "RedisVectorStore(": {
+        "occurrences": 1,
+        "repos": 1
+      },
+      "GPTVectorStoreIndex(": {
+        "occurrences": 1,
+        "repos": 1
+      },
+      "index_core.VectorStoreIndex(": {
+        "occurrences": 1,
+        "repos": 1
+      },
+      "WeaviateVectorStore(": {
+        "occurrences": 1,
+        "repos": 1
+      }
+    },
+    "Mem0": {
+      "MemoryClient(": {
+        "occurrences": 14,
+        "repos": 11
+      },
+      "Memory(": {
+        "occurrences": 2,
+        "repos": 2
+      },
+      "AsyncMemory(": {
+        "occurrences": 1,
+        "repos": 1
+      },
+      "AsyncMemoryClient(": {
+        "occurrences": 1,
+        "repos": 1
+      }
+    },
+    "Milvus": {
+      "connections.connect(": {
+        "occurrences": 46,
+        "repos": 21
+      },
+      "MilvusClient(": {
+        "occurrences": 28,
+        "repos": 17
+      },
+      "Milvus(": {
+        "occurrences": 4,
+        "repos": 1
+      },
+      "AsyncMilvusClient(": {
+        "occurrences": 1,
+        "repos": 1
+      }
+    },
+    "Pinecone": {
+      "new Pinecone(": {
+        "occurrences": 16,
+        "repos": 9
+      },
+      "Pinecone(": {
+        "occurrences": 14,
+        "repos": 12
+      },
+      "pinecone.Index(": {
+        "occurrences": 8,
+        "repos": 5
+      },
+      "Index(": {
+        "occurrences": 2,
+        "repos": 2
+      },
+      "pinecone.Pinecone(": {
+        "occurrences": 1,
+        "repos": 1
+      },
+      "_Pinecone(": {
+        "occurrences": 1,
+        "repos": 1
+      }
+    },
+    "Qdrant": {
+      "QdrantClient(": {
+        "occurrences": 246,
+        "repos": 62
+      },
+      "AsyncQdrantClient(": {
+        "occurrences": 23,
+        "repos": 12
+      },
+      "qdrant_client.QdrantClient(": {
+        "occurrences": 17,
+        "repos": 10
+      },
+      "new QdrantClient(": {
+        "occurrences": 14,
+        "repos": 9
+      },
+      "qdrant_client.AsyncQdrantClient(": {
+        "occurrences": 1,
+        "repos": 1
+      }
+    },
+    "Weaviate": {
+      "weaviate.Client(": {
+        "occurrences": 14,
+        "repos": 5
+      },
+      "weaviate.connect_to_local(": {
+        "occurrences": 9,
+        "repos": 5
+      },
+      "weaviate.connect_to_weaviate_cloud(": {
+        "occurrences": 3,
+        "repos": 3
+      },
+      "weaviate.client(": {
+        "occurrences": 2,
+        "repos": 1
+      },
+      "Client(": {
+        "occurrences": 1,
+        "repos": 1
+      }
+    },
+    "Zep": {
+      "Zep(": {
+        "occurrences": 4,
+        "repos": 1
+      }
+    }
+  },
+  "rag_write": {
+    "Chroma": {
+      ".add(": {
+        "occurrences": 68,
+        "repos": 50
+      },
+      ".upsert(": {
+        "occurrences": 32,
+        "repos": 23
+      },
+      ".update(": {
+        "occurrences": 8,
+        "repos": 4
+      },
+      ".persist(": {
+        "occurrences": 1,
+        "repos": 1
+      }
+    },
+    "Classmethod Factory": {
+      ".persist(": {
+        "occurrences": 2,
+        "repos": 2
+      },
+      ".insert(": {
+        "occurrences": 1,
+        "repos": 1
+      }
+    },
+    "LangChain": {
+      ".add_documents(": {
+        "occurrences": 84,
+        "repos": 46
+      },
+      ".persist(": {
+        "occurrences": 29,
+        "repos": 18
+      },
+      ".addDocuments(": {
+        "occurrences": 13,
+        "repos": 6
+      },
+      ".save(": {
+        "occurrences": 9,
+        "repos": 4
+      },
+      ".add(": {
+        "occurrences": 1,
+        "repos": 1
+      }
+    },
+    "LlamaIndex": {
+      ".persist(": {
+        "occurrences": 20,
+        "repos": 12
+      },
+      ".build_index(": {
+        "occurrences": 1,
+        "repos": 1
+      }
+    },
+    "Mem0": {
+      ".add(": {
+        "occurrences": 4,
+        "repos": 3
+      },
+      ".update(": {
+        "occurrences": 2,
+        "repos": 2
+      }
+    },
+    "Milvus": {
+      ".upsert(": {
+        "occurrences": 8,
+        "repos": 4
+      },
+      ".insert(": {
+        "occurrences": 7,
+        "repos": 4
+      }
+    },
+    "Pinecone": {
+      ".upsert(": {
+        "occurrences": 24,
+        "repos": 16
+      },
+      ".update(": {
+        "occurrences": 1,
+        "repos": 1
+      }
+    },
+    "Qdrant": {
+      ".upsert(": {
+        "occurrences": 134,
+        "repos": 53
+      }
+    },
+    "Weaviate": {
+      ".update(": {
+        "occurrences": 2,
+        "repos": 2
+      },
+      ".insert(": {
+        "occurrences": 1,
+        "repos": 1
+      }
+    },
+    "Zep": {
+      ".add(": {
+        "occurrences": 4,
+        "repos": 1
+      }
+    }
+  },
+  "tool_bind_agent": {
+    "Agno": {
+      "Agent(": {
+        "occurrences": 294,
+        "repos": 15
+      },
+      "Team(": {
+        "occurrences": 4,
+        "repos": 4
+      }
+    },
+    "AutoGen": {
+      "AssistantAgent(": {
+        "occurrences": 55,
+        "repos": 10
+      }
+    },
+    "Bee Agent Framework": {
+      "RequirementAgent(": {
+        "occurrences": 1,
+        "repos": 1
+      }
+    },
+    "CrewAI": {
+      "Agent(": {
+        "occurrences": 65,
+        "repos": 28
+      }
+    },
+    "Custom": {
+      "new Agent(": {
+        "occurrences": 9,
+        "repos": 6
+      }
+    },
+    "Deep Agents": {
+      "create_deep_agent(": {
+        "occurrences": 16,
+        "repos": 9
+      },
+      "createDeepAgent(": {
+        "occurrences": 5,
+        "repos": 3
+      }
+    },
+    "Google ADK": {
+      "LlmAgent(": {
+        "occurrences": 148,
+        "repos": 13
+      },
+      "Agent(": {
+        "occurrences": 48,
+        "repos": 11
+      },
+      "llm.LlmAgent(": {
+        "occurrences": 3,
+        "repos": 1
+      },
+      "ADKAgent(": {
+        "occurrences": 1,
+        "repos": 1
+      },
+      "PPTWriterSubAgent(": {
+        "occurrences": 1,
+        "repos": 1
+      }
+    },
+    "LangChain": {
+      "create_agent(": {
+        "occurrences": 32,
+        "repos": 18
+      },
+      "initialize_agent(": {
+        "occurrences": 16,
+        "repos": 9
+      },
+      "AgentExecutor(": {
+        "occurrences": 9,
+        "repos": 7
+      },
+      "create_openai_tools_agent(": {
+        "occurrences": 8,
+        "repos": 3
+      },
+      "createToolCallingAgent(": {
+        "occurrences": 6,
+        "repos": 2
+      },
+      "create_react_agent(": {
+        "occurrences": 4,
+        "repos": 3
+      },
+      "create_tool_calling_agent(": {
+        "occurrences": 2,
+        "repos": 2
+      },
+      "new AgentExecutor(": {
+        "occurrences": 1,
+        "repos": 1
+      }
+    },
+    "LangGraph": {
+      "create_react_agent(": {
+        "occurrences": 41,
+        "repos": 20
+      },
+      "createReactAgent(": {
+        "occurrences": 4,
+        "repos": 4
+      }
+    },
+    "LlamaIndex": {
+      "ReActAgent(": {
+        "occurrences": 1,
+        "repos": 1
+      },
+      "OpenAIAgent.from_tools(": {
+        "occurrences": 1,
+        "repos": 1
+      }
+    },
+    "Mastra": {
+      "new Agent(": {
+        "occurrences": 55,
+        "repos": 9
+      }
+    },
+    "OpenAI Agents SDK": {
+      "Agent(": {
+        "occurrences": 117,
+        "repos": 16
+      },
+      "RealtimeAgent(": {
+        "occurrences": 16,
+        "repos": 3
+      },
+      "CrewAgent(": {
+        "occurrences": 3,
+        "repos": 1
+      }
+    },
+    "Pi": {
+      "createAgentSession(": {
+        "occurrences": 7,
+        "repos": 6
+      },
+      "createAgentSessionFromServices(": {
+        "occurrences": 1,
+        "repos": 1
+      }
+    },
+    "Pydantic AI": {
+      "Agent(": {
+        "occurrences": 11,
+        "repos": 4
+      }
+    },
+    "Smolagents": {
+      "CodeAgent(": {
+        "occurrences": 11,
+        "repos": 4
+      },
+      "ToolCallingAgent(": {
+        "occurrences": 2,
+        "repos": 2
+      }
+    },
+    "Vercel AI SDK": {
+      "streamText(": {
+        "occurrences": 57,
+        "repos": 39
+      },
+      "generateText(": {
+        "occurrences": 37,
+        "repos": 25
+      },
+      "_streamText(": {
+        "occurrences": 1,
+        "repos": 1
+      },
+      "experimental_streamText(": {
+        "occurrences": 1,
+        "repos": 1
+      }
+    }
+  },
+  "tool_bind_model": {
+    "Anthropic SDK": {
+      "client.messages.create(": {
+        "occurrences": 36,
+        "repos": 10
+      },
+      "self.client.messages.create(": {
+        "occurrences": 5,
+        "repos": 5
+      },
+      "self.anthropic.messages.create(": {
+        "occurrences": 5,
+        "repos": 3
+      },
+      "api_client.messages.create(": {
+        "occurrences": 3,
+        "repos": 1
+      },
+      "self.client.chat.completions.create(": {
+        "occurrences": 2,
+        "repos": 1
+      },
+      "c.messages.stream(": {
+        "occurrences": 2,
+        "repos": 1
+      },
+      "self._client.messages.create(": {
+        "occurrences": 1,
+        "repos": 1
+      },
+      "self._anthropic_client.messages.stream(": {
+        "occurrences": 1,
+        "repos": 1
+      },
+      "c.messages.create(": {
+        "occurrences": 1,
+        "repos": 1
+      },
+      "client.chat.completions.create(": {
+        "occurrences": 1,
+        "repos": 1
+      },
+      "client.messages.stream(": {
+        "occurrences": 1,
+        "repos": 1
+      },
+      "self._client.messages.stream(": {
+        "occurrences": 1,
+        "repos": 1
+      },
+      "_client.messages.create(": {
+        "occurrences": 1,
+        "repos": 1
+      }
+    },
+    "Groq SDK": {
+      "self.client.chat.completions.create(": {
+        "occurrences": 1,
+        "repos": 1
+      }
+    },
+    "LangChain": {
+      "llm.bind_tools(": {
+        "occurrences": 130,
+        "repos": 55
+      },
+      "model.bind_tools(": {
+        "occurrences": 37,
+        "repos": 26
+      },
+      "self.model.bind_tools(": {
+        "occurrences": 12,
+        "repos": 5
+      },
+      "llm.bindTools(": {
+        "occurrences": 11,
+        "repos": 5
+      },
+      "model.bindTools(": {
+        "occurrences": 10,
+        "repos": 3
+      },
+      "self.llm.bind_tools(": {
+        "occurrences": 9,
+        "repos": 7
+      },
+      "asana_chatbot.bind_tools(": {
+        "occurrences": 6,
+        "repos": 1
+      },
+      "self._llm.bind_tools(": {
+        "occurrences": 4,
+        "repos": 3
+      },
+      "chatbot.bind_tools(": {
+        "occurrences": 4,
+        "repos": 1
+      },
+      "api.agents.bindTools(": {
+        "occurrences": 4,
+        "repos": 1
+      },
+      "supervisor_model.bind_tools(": {
+        "occurrences": 4,
+        "repos": 1
+      },
+      "configurable_model.bind_tools(": {
+        "occurrences": 3,
+        "repos": 2
+      },
+      "base.bind_tools(": {
+        "occurrences": 3,
+        "repos": 2
+      },
+      "thread_context.llm.bind_tools(": {
+        "occurrences": 3,
+        "repos": 1
+      },
+      "self.bind_tools(": {
+        "occurrences": 3,
+        "repos": 2
+      },
+      "client.bind_tools(": {
+        "occurrences": 3,
+        "repos": 2
+      },
+      "(lifecycle ? lifecycle.model(config) : new HostChatModel(config)).bindTools(": {
+        "occurrences": 2,
+        "repos": 2
+      },
+      "run.model.bindTools(": {
+        "occurrences": 2,
+        "repos": 1
+      },
+      "concluder_llm.bind_tools(": {
+        "occurrences": 2,
+        "repos": 1
+      },
+      "this.bindTools(": {
+        "occurrences": 2,
+        "repos": 1
+      },
+      "ChatAnthropic(model='claude-sonnet-4-20250514').bind_tools(": {
+        "occurrences": 2,
+        "repos": 1
+      },
+      "ChatOpenAI(model='gpt-4o').bind_tools(": {
+        "occurrences": 2,
+        "repos": 1
+      },
+      "this.service.bindTools(": {
+        "occurrences": 2,
+        "repos": 1
+      },
+      "baseModel.bindTools(": {
+        "occurrences": 2,
+        "repos": 2
+      },
+      "sdk().bind_tools(": {
+        "occurrences": 2,
+        "repos": 1
+      },
+      "ChatOllama(model=_runtime_model_name(model), base_url=_ollama_base_url(), num_ctx=ctx, reasoning=True).bind_tools(": {
+        "occurrences": 2,
+        "repos": 1
+      },
+      "llm.pro().bind_tools(": {
+        "occurrences": 1,
+        "repos": 1
+      },
+      "fresh_llm.bind_tools(": {
+        "occurrences": 1,
+        "repos": 1
+      },
+      "self.__llm.bind_tools(": {
+        "occurrences": 1,
+        "repos": 1
+      },
+      "llm_provider.llm.bind_tools(": {
+        "occurrences": 1,
+        "repos": 1
+      },
+      "llm_provider_instance.llm.bind_tools(": {
+        "occurrences": 1,
+        "repos": 1
+      },
+      "self.real_model.bind_tools(": {
+        "occurrences": 1,
+        "repos": 1
+      },
+      "n8n_chatbot.bind_tools(": {
+        "occurrences": 1,
+        "repos": 1
+      },
+      "llm_model.bind_tools(": {
+        "occurrences": 1,
+        "repos": 1
+      },
+      "fallback.bind_tools(": {
+        "occurrences": 1,
+        "repos": 1
+      },
+      "llm_fallback.bind_tools(": {
+        "occurrences": 1,
+        "repos": 1
+      },
+      "self.chat_model.bind_tools(": {
+        "occurrences": 1,
+        "repos": 1
+      },
+      "new ChatOpenAI({\n        model: modelName,\n        temperature: opts.temperature ?? 1,\n        streaming: opts.streaming ?? true,\n        apiKey: opts.apiKey,\n        configuration: {\n            baseURL: baseURL,\n            defaultHeaders: {\n                'HTTP-Referer': 'https://weam.ai',\n                'X-Title': 'Weam AI'\n            }\n        },\n        ...(costCallback && { callbacks: [costCallback] })\n    }).bindTools(": {
+        "occurrences": 1,
+        "repos": 1
+      },
+      "openAIModel.bindTools(": {
+        "occurrences": 1,
+        "repos": 1
+      },
+      "anthropicModel.bindTools(": {
+        "occurrences": 1,
+        "repos": 1
+      },
+      "geminiLLM.bindTools(": {
+        "occurrences": 1,
+        "repos": 1
+      },
+      "get_llm(resolved_model, **llm_kwargs).bind_tools(": {
+        "occurrences": 1,
+        "repos": 1
+      },
+      "request.model.bind_tools(": {
+        "occurrences": 1,
+        "repos": 1
+      },
+      "chatModel.bindTools(": {
+        "occurrences": 1,
+        "repos": 1
+      },
+      "modelWithTools.bindTools(": {
+        "occurrences": 1,
+        "repos": 1
+      },
+      "cast(BaseChatModel, model).bind_tools(": {
+        "occurrences": 1,
+        "repos": 1
+      },
+      "base_llm.bind_tools(": {
+        "occurrences": 1,
+        "repos": 1
+      },
+      "self.llm_client.bind_tools(": {
+        "occurrences": 1,
+        "repos": 1
+      },
+      "write_llm.bind_tools(": {
+        "occurrences": 1,
+        "repos": 1
+      },
+      "_get_llm(temperature=0.3).bind_tools(": {
+        "occurrences": 1,
+        "repos": 1
+      },
+      "chat_model.bind_tools(": {
+        "occurrences": 1,
+        "repos": 1
+      },
+      "new ChatAnthropic({\n    modelName: \"claude-3-5-sonnet-20241022\",\n    anthropicApiKey: process.env.ANTHROPIC_API_KEY,\n    temperature: 0.7,\n    maxTokens: 4096,\n    streaming: true,\n    clientOptions: {\n      defaultHeaders: {\n        \"anthropic-beta\": \"prompt-caching-2024-07-31\",\n      },\n    },\n    callbacks: [\n      {\n        handleLLMStart: async () => {\n          // console.log(\"🤖 Starting LLM call\");\n        },\n        handleLLMEnd: async (output) => {\n          console.log(\"🤖 End LLM call\", output);\n          const usage = output.llmOutput?.usage;\n          if (usage) {\n            // console.log(\"📊 Token Usage:\", {\n            //   input_tokens: usage.input_tokens,\n            //   output_tokens: usage.output_tokens,\n            //   total_tokens: usage.input_tokens + usage.output_tokens,\n            //   cache_creation_input_tokens:\n            //     usage.cache_creation_input_tokens || 0,\n            //   cache_read_input_tokens: usage.cache_read_input_tokens || 0,\n            // });\n          }\n        },\n        // handleLLMNewToken: async (token: string) => {\n        //   // console.log(\"🔤 New token:\", token);\n        // },\n      },\n    ],\n  }).bindTools(": {
+        "occurrences": 1,
+        "repos": 1
+      },
+      "get_llm(fc.MODEL, fc.TEMPERATURE, fc.MAX_TOKENS).bind_tools(": {
+        "occurrences": 1,
+        "repos": 1
+      },
+      "chatModel.bind_tools(": {
+        "occurrences": 1,
+        "repos": 1
+      },
+      "llm_instance.bind_tools(": {
+        "occurrences": 1,
+        "repos": 1
+      },
+      "ChatOpenAI(model='gpt-4.1-mini', temperature=0).bind_tools(": {
+        "occurrences": 1,
+        "repos": 1
+      },
+      "dynamic_llm.bind_tools(": {
+        "occurrences": 1,
+        "repos": 1
+      },
+      "bindable.bindTools(": {
+        "occurrences": 1,
+        "repos": 1
+      },
+      "client.bindTools(": {
+        "occurrences": 1,
+        "repos": 1
+      },
+      "adapter.bindTools(": {
+        "occurrences": 1,
+        "repos": 1
+      },
+      "m.bind_tools(": {
+        "occurrences": 1,
+        "repos": 1
+      },
+      "model?.bindTools(": {
+        "occurrences": 1,
+        "repos": 1
+      },
+      "ChatOllama(model=MODEL_NAME, base_url=OLLAMA_BASE_URL, temperature=0.3).bind_tools(": {
+        "occurrences": 1,
+        "repos": 1
+      },
+      "qa_model.bind_tools(": {
+        "occurrences": 1,
+        "repos": 1
+      },
+      "_llm(provider, model, level, args.temperature).bind_tools(": {
+        "occurrences": 1,
+        "repos": 1
+      },
+      "createLLM('openai', {\n    userId: state.userId,\n    appId: state.appId,\n    runName: 'data_analysis',\n    taskId: state.taskId || state.sessionId || `${state.userId}_${Date.now()}`,\n  })\n    .bindTools(": {
+        "occurrences": 1,
+        "repos": 1
+      },
+      "fallback_client.bind_tools(": {
+        "occurrences": 1,
+        "repos": 1
+      },
+      "super().bind_tools(": {
+        "occurrences": 1,
+        "repos": 1
+      },
+      "self.llm_service.bind_tools(": {
+        "occurrences": 1,
+        "repos": 1
+      },
+      "cfg.FACTUAL_LLM.bind_tools(": {
+        "occurrences": 1,
+        "repos": 1
+      },
+      "ChatOpenAI(model=model, temperature=0).bind_tools(": {
+        "occurrences": 1,
+        "repos": 1
+      },
+      "stripped.bind_tools(": {
+        "occurrences": 1,
+        "repos": 1
+      },
+      "chat.bind_tools(": {
+        "occurrences": 1,
+        "repos": 1
+      },
+      "agent_chat_model.bind_tools(": {
+        "occurrences": 1,
+        "repos": 1
+      },
+      "qa_llm.bind_tools(": {
+        "occurrences": 1,
+        "repos": 1
+      },
+      "(model or build_chat_model(settings)).bind_tools(": {
+        "occurrences": 1,
+        "repos": 1
+      },
+      "init_chat_model(model=model_name, temperature=self._TEMPERATURE).bind_tools(": {
+        "occurrences": 1,
+        "repos": 1
+      }
+    },
+    "Mistral SDK": {
+      "self.client.chat.complete(": {
+        "occurrences": 1,
+        "repos": 1
+      }
+    },
+    "OpenAI SDK": {
+      "client.chat.completions.create(": {
+        "occurrences": 43,
+        "repos": 20
+      },
+      "self.client.chat.completions.create(": {
+        "occurrences": 34,
+        "repos": 19
+      },
+      "client.responses.create(": {
+        "occurrences": 14,
+        "repos": 5
+      },
+      "client.beta.assistants.create(": {
+        "occurrences": 5,
+        "repos": 2
+      },
+      "self.client.messages.create(": {
+        "occurrences": 4,
+        "repos": 2
+      },
+      "self.client.responses.create(": {
+        "occurrences": 2,
+        "repos": 2
+      },
+      "asi1_client.chat.completions.create(": {
+        "occurrences": 2,
+        "repos": 1
+      },
+      "self._client.chat.completions.create(": {
+        "occurrences": 2,
+        "repos": 2
+      },
+      "self.client.beta.threads.runs.create(": {
+        "occurrences": 2,
+        "repos": 1
+      },
+      "self.openai_client.chat.completions.create(": {
+        "occurrences": 2,
+        "repos": 1
+      },
+      "oss_client.chat.completions.create(": {
+        "occurrences": 2,
+        "repos": 1
+      },
+      "config.oai_client.chat.completions.create(": {
+        "occurrences": 2,
+        "repos": 1
+      },
+      "self._openai_client.chat.completions.create(": {
+        "occurrences": 1,
+        "repos": 1
+      },
+      "self.client.beta.assistants.create(": {
+        "occurrences": 1,
+        "repos": 1
+      },
+      "_openai_client.chat.completions.create(": {
+        "occurrences": 1,
+        "repos": 1
+      },
+      "self._client.messages.create(": {
+        "occurrences": 1,
+        "repos": 1
+      },
+      "self._client.responses.create(": {
+        "occurrences": 1,
+        "repos": 1
+      },
+      "self._openai.chat.completions.create(": {
+        "occurrences": 1,
+        "repos": 1
+      },
+      "self.llm_client.chat.completions.create(": {
+        "occurrences": 1,
+        "repos": 1
+      },
+      "vllm_client.chat.completions.create(": {
+        "occurrences": 1,
+        "repos": 1
+      },
+      "self.chat_client.chat.completions.create(": {
+        "occurrences": 1,
+        "repos": 1
+      }
+    }
+  },
+  "tool_definition": {
+    "Agno": {
+      "@tool": {
+        "occurrences": 36,
+        "repos": 4
+      }
+    },
+    "AutoGen": {
+      "FunctionTool(": {
+        "occurrences": 51,
+        "repos": 6
+      },
+      "register_function(": {
+        "occurrences": 18,
+        "repos": 8
+      },
+      "@cad_image_reviewer.register_for_llm": {
+        "occurrences": 1,
+        "repos": 1
+      },
+      "@finance_agent.register_for_llm": {
+        "occurrences": 1,
+        "repos": 1
+      },
+      "@planner.register_for_llm": {
+        "occurrences": 1,
+        "repos": 1
+      },
+      "@user_proxy.register_for_llm": {
+        "occurrences": 1,
+        "repos": 1
+      },
+      "@executor.register_for_llm": {
+        "occurrences": 1,
+        "repos": 1
+      }
+    },
+    "CopilotKit": {
+      "useFrontendTool(": {
+        "occurrences": 19,
+        "repos": 3
+      }
+    },
+    "CrewAI": {
+      "BaseTool": {
+        "occurrences": 66,
+        "repos": 15
+      },
+      "@tool": {
+        "occurrences": 35,
+        "repos": 6
+      }
+    },
+    "Google ADK": {
+      "FunctionTool(": {
+        "occurrences": 71,
+        "repos": 8
+      },
+      "LongRunningFunctionTool(": {
+        "occurrences": 2,
+        "repos": 1
+      }
+    },
+    "LangChain": {
+      "@tool": {
+        "occurrences": 2366,
+        "repos": 167
+      },
+      "StructuredTool.from_function(": {
+        "occurrences": 345,
+        "repos": 36
+      },
+      "new DynamicStructuredTool(": {
+        "occurrences": 229,
+        "repos": 9
+      },
+      "BaseTool": {
+        "occurrences": 144,
+        "repos": 28
+      },
+      "tool(": {
+        "occurrences": 88,
+        "repos": 10
+      },
+      "BaseToolOutput(": {
+        "occurrences": 18,
+        "repos": 1
+      },
+      "new DynamicTool(": {
+        "occurrences": 4,
+        "repos": 4
+      }
+    },
+    "LlamaIndex": {
+      "FunctionTool.from_defaults(": {
+        "occurrences": 74,
+        "repos": 9
+      },
+      "QueryEngineTool(": {
+        "occurrences": 8,
+        "repos": 5
+      },
+      "QueryEngineTool.from_defaults(": {
+        "occurrences": 3,
+        "repos": 2
+      }
+    },
+    "MCP SDK": {
+      "@mcp.tool": {
+        "occurrences": 2724,
+        "repos": 101
+      },
+      "registerTool(": {
+        "occurrences": 815,
+        "repos": 45
+      },
+      "tool(": {
+        "occurrences": 501,
+        "repos": 27
+      },
+      "TOOLS": {
+        "occurrences": 304,
+        "repos": 12
+      },
+      "@server.tool": {
+        "occurrences": 86,
+        "repos": 11
+      },
+      "MCP_TOOLS": {
+        "occurrences": 28,
+        "repos": 4
+      },
+      "@mcp_server.tool": {
+        "occurrences": 14,
+        "repos": 2
+      },
+      "TOOL_DEFS": {
+        "occurrences": 12,
+        "repos": 1
+      },
+      "INTERNAL_MCP_TOOLS": {
+        "occurrences": 8,
+        "repos": 1
+      },
+      "MEMORY_MCP_TOOLS": {
+        "occurrences": 5,
+        "repos": 1
+      },
+      "@tiktok.tool": {
+        "occurrences": 4,
+        "repos": 1
+      },
+      "TOOL_DEFINITIONS": {
+        "occurrences": 3,
+        "repos": 2
+      },
+      "@order_mcp.tool": {
+        "occurrences": 3,
+        "repos": 1
+      },
+      "@maps.tool": {
+        "occurrences": 2,
+        "repos": 1
+      },
+      "@instagram.tool": {
+        "occurrences": 2,
+        "repos": 1
+      },
+      "@walmart.tool": {
+        "occurrences": 2,
+        "repos": 1
+      },
+      "@youtube.tool": {
+        "occurrences": 2,
+        "repos": 1
+      },
+      "@amazon.tool": {
+        "occurrences": 1,
+        "repos": 1
+      },
+      "@google_search.tool": {
+        "occurrences": 1,
+        "repos": 1
+      },
+      "@indeed.tool": {
+        "occurrences": 1,
+        "repos": 1
+      },
+      "@reddit.tool": {
+        "occurrences": 1,
+        "repos": 1
+      },
+      "@web_crawl.tool": {
+        "occurrences": 1,
+        "repos": 1
+      },
+      "@SERVER.tool": {
+        "occurrences": 1,
+        "repos": 1
+      },
+      "@ticket_mcp.tool": {
+        "occurrences": 1,
+        "repos": 1
+      },
+      "@weather_mcp.tool": {
+        "occurrences": 1,
+        "repos": 1
+      },
+      "EchoTools": {
+        "occurrences": 1,
+        "repos": 1
+      }
+    },
+    "Mastra": {
+      "createTool(": {
+        "occurrences": 223,
+        "repos": 9
+      }
+    },
+    "OpenAI Agents SDK": {
+      "@function_tool": {
+        "occurrences": 256,
+        "repos": 17
+      },
+      "FunctionTool(": {
+        "occurrences": 5,
+        "repos": 4
+      },
+      "OpenAIFunctionTool(": {
+        "occurrences": 2,
+        "repos": 1
+      },
+      "tool(": {
+        "occurrences": 2,
+        "repos": 1
+      }
+    },
+    "Pydantic AI": {
+      "@agent.tool": {
+        "occurrences": 18,
+        "repos": 2
+      },
+      "@primary_agent.tool_plain": {
+        "occurrences": 18,
+        "repos": 1
+      },
+      "@rag_agent.tool": {
+        "occurrences": 17,
+        "repos": 3
+      },
+      "@pydantic_ai_agent.tool": {
+        "occurrences": 10,
+        "repos": 1
+      },
+      "@pydantic_ai_coder.tool": {
+        "occurrences": 9,
+        "repos": 1
+      },
+      "@BA_agent.tool": {
+        "occurrences": 9,
+        "repos": 1
+      },
+      "@pydantic_ai_expert.tool": {
+        "occurrences": 6,
+        "repos": 1
+      },
+      "@hunter_agent.tool": {
+        "occurrences": 6,
+        "repos": 1
+      },
+      "@github_agent.tool": {
+        "occurrences": 6,
+        "repos": 1
+      },
+      "@web_search_agent.tool": {
+        "occurrences": 5,
+        "repos": 2
+      },
+      "@gmail_tools.tool": {
+        "occurrences": 5,
+        "repos": 1
+      },
+      "@orchestrator_agent.tool": {
+        "occurrences": 5,
+        "repos": 1
+      },
+      "@functional_code_analyzer.tool": {
+        "occurrences": 4,
+        "repos": 1
+      },
+      "@buzz_master_agent.tool": {
+        "occurrences": 3,
+        "repos": 1
+      },
+      "@refactoring_agent.tool": {
+        "occurrences": 3,
+        "repos": 1
+      },
+      "@BA_agent.tool_plain": {
+        "occurrences": 3,
+        "repos": 1
+      },
+      "@main_agent.tool": {
+        "occurrences": 3,
+        "repos": 1
+      },
+      "@planner_agent.tool_plain": {
+        "occurrences": 2,
+        "repos": 1
+      },
+      "@agent.tool_plain": {
+        "occurrences": 1,
+        "repos": 1
+      },
+      "@ai_agent.tool": {
+        "occurrences": 1,
+        "repos": 1
+      },
+      "@graphiti_agent.tool": {
+        "occurrences": 1,
+        "repos": 1
+      },
+      "@activity_agent.tool_plain": {
+        "occurrences": 1,
+        "repos": 1
+      },
+      "@flight_agent.tool": {
+        "occurrences": 1,
+        "repos": 1
+      },
+      "@hotel_agent.tool": {
+        "occurrences": 1,
+        "repos": 1
+      },
+      "@responder_agent.tool": {
+        "occurrences": 1,
+        "repos": 1
+      },
+      "@stream_starter_agent.tool": {
+        "occurrences": 1,
+        "repos": 1
+      },
+      "@purchase_agent.tool": {
+        "occurrences": 1,
+        "repos": 1
+      },
+      "@coder_agent.tool": {
+        "occurrences": 1,
+        "repos": 1
+      }
+    },
+    "Smolagents": {
+      "@tool": {
+        "occurrences": 20,
+        "repos": 2
+      }
+    },
+    "Vercel AI SDK": {
+      "tool(": {
+        "occurrences": 1367,
+        "repos": 69
+      },
+      "dynamicTool(": {
+        "occurrences": 13,
+        "repos": 12
+      }
+    },
+    "unattributed": {
+      "registerTool(": {
+        "occurrences": 393,
+        "repos": 23
+      }
+    }
+  },
+  "tool_invoke": {
+    "CrewAI": {
+      "._run(": {
+        "occurrences": 4,
+        "repos": 1
+      },
+      ".run(": {
+        "occurrences": 1,
+        "repos": 1
+      }
+    },
+    "LangChain": {
+      ".invoke(": {
+        "occurrences": 102,
+        "repos": 21
+      },
+      ".ainvoke(": {
+        "occurrences": 6,
+        "repos": 2
+      },
+      "._run(": {
+        "occurrences": 2,
+        "repos": 1
+      },
+      ".run(": {
+        "occurrences": 1,
+        "repos": 1
+      },
+      "._arun(": {
+        "occurrences": 1,
+        "repos": 1
+      }
+    },
+    "Vercel AI SDK": {
+      ".execute(": {
+        "occurrences": 1,
+        "repos": 1
+      }
+    }
+  },
+  "tool_mcp_call": {
+    "FastMCP": {
+      ".call_tool(": {
+        "occurrences": 68,
+        "repos": 24
+      }
+    },
+    "LangChain": {
+      ".call_tool(": {
+        "occurrences": 1,
+        "repos": 1
+      }
+    },
+    "MCP SDK": {
+      ".callTool(": {
+        "occurrences": 475,
+        "repos": 131
+      },
+      ".call_tool(": {
+        "occurrences": 344,
+        "repos": 138
+      }
+    }
+  }
+}
