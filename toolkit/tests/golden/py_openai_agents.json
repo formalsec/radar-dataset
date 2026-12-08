@@ -1,0 +1,232 @@
+{
+ "_detected_frameworks": [
+  "OpenAI Agents SDK",
+  "Qdrant"
+ ],
+ "_framework_call_counts": {
+  "OpenAI Agents SDK": 6,
+  "Qdrant": 1
+ },
+ "_imported_frameworks": [
+  "OpenAI Agents SDK",
+  "Qdrant"
+ ],
+ "files_scanned": 1,
+ "files_with_parse_errors": 0,
+ "other_findings": [],
+ "radar_summary": {
+  "agent_evidence": [
+   {
+    "file": "main.py",
+    "framework": "OpenAI Agents SDK",
+    "line": 21,
+    "line_content": "triage = Agent(name=\"Triage\", instructions=\"Route the question.\")",
+    "matched": "Agent(",
+    "module": "agents",
+    "name": "Triage",
+    "package": "agents",
+    "params": [
+     "name='Triage'",
+     "instructions='Route the question.'"
+    ],
+    "tools_bound": []
+   },
+   {
+    "file": "main.py",
+    "framework": "OpenAI Agents SDK",
+    "line": 22,
+    "line_content": "support = Agent(name=\"Support\", instructions=\"Answer using the kb.\", tools=[lookup, remember])",
+    "matched": "Agent(",
+    "module": "agents",
+    "name": "Support",
+    "package": "agents",
+    "params": [
+     "name='Support'",
+     "instructions='Answer using the kb.'",
+     "tools=[lookup, remember]"
+    ],
+    "tools_bound": [
+     "lookup",
+     "remember"
+    ]
+   },
+   {
+    "file": "main.py",
+    "framework": "OpenAI Agents SDK",
+    "line": 23,
+    "line_content": "triage_with_handoff = Agent(name=\"Router\", instructions=\"Hand off.\", handoffs=[support])",
+    "matched": "Agent(",
+    "module": "agents",
+    "name": "Router",
+    "package": "agents",
+    "params": [
+     "name='Router'",
+     "instructions='Hand off.'",
+     "handoffs=[support]"
+    ],
+    "tools_bound": []
+   }
+  ],
+  "custom_agent_evidence": [],
+  "has_confirmed_llm_tool_calling": false,
+  "has_rag": true,
+  "llm_tool_names": [],
+  "n_agents": 3,
+  "n_confirmed_tool_definitions": 2,
+  "n_custom_agents": 0,
+  "n_mcp_tool_calls": 0,
+  "n_rag_interactions": 2,
+  "n_rag_reads": 1,
+  "n_rag_writes": 1,
+  "n_skills": 0,
+  "n_stores": 1,
+  "n_stores_read": 1,
+  "n_stores_written": 1,
+  "n_tool_bindings": 1,
+  "n_tool_definition_markers": 2,
+  "n_tool_definitions": 2,
+  "n_tool_interactions": 1,
+  "n_tool_invocations": 0,
+  "n_tools": 2,
+  "rag_interaction_evidence": [
+   {
+    "file": "main.py",
+    "framework": "Qdrant",
+    "kind": "read",
+    "line": 10,
+    "line_content": "hits = qdrant.query_points(collection_name=\"kb\", query=[0.1, 0.2], limit=3)",
+    "matched": ".query_points(",
+    "module": "qdrant_client",
+    "name": "qdrant",
+    "package": "qdrant_client",
+    "params": [
+     "collection_name='kb'",
+     "query=[0.1, 0.2]",
+     "limit=3"
+    ],
+    "store": "main.py:4:10",
+    "unsanitized": null
+   },
+   {
+    "file": "main.py",
+    "framework": "Qdrant",
+    "kind": "write",
+    "line": 17,
+    "line_content": "qdrant.upsert(collection_name=\"kb\", points=[])",
+    "matched": ".upsert(",
+    "module": "qdrant_client",
+    "name": "qdrant",
+    "package": "qdrant_client",
+    "params": [
+     "collection_name='kb'",
+     "points=[]"
+    ],
+    "store": "main.py:4:10",
+    "unsanitized": false
+   }
+  ],
+  "rag_read_frameworks": [
+   "Qdrant"
+  ],
+  "rag_readers": [],
+  "rag_write_frameworks": [
+   "Qdrant"
+  ],
+  "rag_writers": [],
+  "shared_across_agents": false,
+  "skill_evidence": [],
+  "store_backends": [
+   "Qdrant"
+  ],
+  "store_evidence": [
+   {
+    "agents": [],
+    "backend": "Qdrant",
+    "file": "main.py",
+    "framework": "Qdrant",
+    "id": "main.py:4:10",
+    "line": 4,
+    "line_content": "qdrant = QdrantClient(url=\"http://localhost:6333\")",
+    "matched": "QdrantClient(",
+    "module": "qdrant_client",
+    "n_reads": 1,
+    "n_writes": 1,
+    "package": "qdrant_client",
+    "params": [
+     "url='http://localhost:6333'"
+    ],
+    "role": "read_write",
+    "variable": "qdrant"
+   }
+  ],
+  "store_frameworks": [
+   "Qdrant"
+  ],
+  "tool_definition_evidence": [
+   {
+    "file": "main.py",
+    "line": 7,
+    "line_content": "@function_tool",
+    "matched": "@function_tool"
+   },
+   {
+    "file": "main.py",
+    "line": 14,
+    "line_content": "@function_tool",
+    "matched": "@function_tool"
+   }
+  ],
+  "tool_definition_sites": [
+   {
+    "file": "main.py",
+    "framework": "OpenAI Agents SDK",
+    "line": 7,
+    "line_content": "@function_tool",
+    "matched": "@function_tool",
+    "module": "agents",
+    "name": "lookup",
+    "package": "agents",
+    "params": [
+     "query: str"
+    ]
+   },
+   {
+    "file": "main.py",
+    "framework": "OpenAI Agents SDK",
+    "line": 14,
+    "line_content": "@function_tool",
+    "matched": "@function_tool",
+    "module": "agents",
+    "name": "remember",
+    "package": "agents",
+    "params": [
+     "text: str"
+    ]
+   }
+  ],
+  "tool_interaction_evidence": [
+   {
+    "file": "main.py",
+    "framework": "OpenAI Agents SDK",
+    "kind": "bind_agent",
+    "line": 22,
+    "line_content": "support = Agent(name=\"Support\", instructions=\"Answer using the kb.\", tools=[lookup, remember])",
+    "matched": "Agent(",
+    "module": "agents",
+    "name": "Support",
+    "package": "agents",
+    "params": [
+     "name='Support'",
+     "instructions='Answer using the kb.'",
+     "tools=[lookup, remember]"
+    ],
+    "tools": [
+     "lookup",
+     "remember"
+    ]
+   }
+  ],
+  "unsanitized_writes": false
+ },
+ "total_files": 1
+}

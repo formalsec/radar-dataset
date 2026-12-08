@@ -18,17 +18,21 @@ Each repository is analyzed in two passes. The first finds every store and agent
 python -m toolkit.src.scan_api dataset/all_repos.json --limit 50
 ```
 
-### `src/pattern_detector.py`
+### `src/detector/`
 
-Core detection engine. It applies the indexed patterns to Python, JavaScript, and TypeScript source, records file/line evidence, identifies agents, tools, stores, reads, writes, and framework attribution, and computes the structured data used by `radar_summary`.
+Core detection engine, organised by language: `python/` and `javascript/`, each with `agents.py`, `rag.py` and `tools.py` (plus `shared/` for rules both use). See [`../ARCHITECTURE.md`](../ARCHITECTURE.md) for the flow and a "to change X, edit Y" table. It applies the indexed patterns to Python, JavaScript, and TypeScript source, records file/line evidence, identifies agents, tools, stores, reads, writes, and framework attribution, and computes the structured data used by `radar_summary`.
 
-Python is parsed with `ast` and JavaScript/TypeScript with tree-sitter (`src/js_ast.py`). In both languages a call counts for exactly one framework: creations are confirmed by the import the name comes from, and writes, reads, and agent calls take the framework of the variable they are made on, so a shared verb such as `.add(` is not counted once per framework that lists it. Writes get a coarse one-hop taint check on their first argument.
+Python is parsed with `ast` and JavaScript/TypeScript with tree-sitter (`src/js_ast.py`). In both languages a call counts for exactly one framework: creations are confirmed by the import the name comes from, and writes, reads, and agent calls take the framework of the variable they are made on, so a shared verb such as `.add(` is not counted once per framework that lists it. Writes get a coarse one-hop taint check on their first argument; a tainted write is `unsanitized` unless a sanitizer keyword appears in code (not comments) in the five lines before it, or, in JS/TS, a validator of an imported package such as zod's `.parse(`.
 
 Detection is heuristic. Cross-file resolution follows one direct named import; stores passed through function parameters, return values, re-exports, default exports, or tsconfig path aliases are not linked.
 
+### `src/repo_summary.py`
+
+Turns one repository's per-file results into its `radar_summary`: merges them (store ids made repo-wide), then computes the agent, tool, skill and RAG counts and evidence, one function per concept.
+
 ### `src/pattern_index.py`
 
-Builds the machine-readable pattern index at `src/data/patterns_verified.json` from the Markdown definitions under `src/patterns/`.
+Builds the machine-readable pattern index at `src/data/patterns_verified.json` from the Markdown definitions under `src/patterns/`. Every table row with a backticked pattern becomes a pattern, except in the descriptive sections ("Detection Methods", "Confirmed JS/TS Detection"). Regenerate after editing a `.md` file; the JSON should always be exactly the generator's output.
 
 ```bash
 python -m toolkit.src.pattern_index
@@ -80,11 +84,15 @@ The Markdown files in `src/patterns/` are the human-readable detection rules:
 
 `src/data/patterns_verified.json` is the indexed/generated form consumed during scanning. When Markdown definitions change, rebuild this file before running a scan.
 
+`src/patterns/terms/*.toml` hold the term lists the detector uses around those patterns: `frameworks.toml` (import module -> framework), `agents.toml`, `rag.toml` (store/retriever methods, taint and sanitizer keywords, integration stores), `tools.toml` (tool-invoke and MCP methods, JS tool factories) and `llm_clients.toml` (LLM SDK clients for hand-rolled agents). They are read directly at startup; nothing needs regenerating.
+
 ## Output directories
 
 ### `output/scan_results/`
 
-Contains timestamped scan snapshots and their metadata sidecars. Scan JSON files are arrays of repository records. A scanned record typically includes repository identity, declared frameworks, status/error, scan time, file counts, `radar_summary`, detailed `findings`, and framework comparison data.
+Contains timestamped scan snapshots and their metadata sidecars. Scan JSON files are arrays of repository records. A scanned record typically includes repository identity, declared frameworks, status/error, scan time, file counts, `radar_summary`, `other_findings`, and framework comparison data.
+
+Every confirmed element is listed once, in `radar_summary`, with its evidence: `agent_evidence`, `custom_agent_evidence`, `store_evidence`, `rag_interaction_evidence`, `tool_definition_sites`, `tool_interaction_evidence`, `tool_definition_evidence` (unconfirmed tool-definition markers) and `skill_evidence`. `other_findings` holds what is not counted anywhere else: calls on agents (`call`) and the unconfirmed markers for hand-rolled tool registrations (`tool_use` with no framework) and agent abstractions (`agent_marker`).
 
 Important `radar_summary` fields include agent counts and evidence, tool counts and evidence, skill counts, confirmed tool definitions, RAG presence, shared stores, RAG readers/writers, and unsanitized writes.
 
@@ -95,11 +103,11 @@ Stores are reported per instance:
 - `store_frameworks`, `store_backends`, `rag_write_frameworks`, `rag_read_frameworks`: the frameworks and backends of the stores created, written, and read.
 - `n_stores_written`, `n_stores_read`: how many distinct stores are written and read.
 - `n_rag_writes`, `n_rag_reads`, `n_rag_interactions` and `rag_interaction_evidence`: every write and read on a known store.
-- `write` and `read` findings carry a `store` field naming the instance they target.
+- every write and read in `rag_interaction_evidence` carries a `store` field naming the instance it targets.
 
 Tools are reported as definitions and interactions:
 
-- `n_tool_definitions` and `tool_definition_sites`: every confirmed tool definition (decorators such as `@tool` / `@function_tool`, `BaseTool` subclasses, `FunctionTool(...)`, MCP `@mcp.tool` / `server.tool(...)`, and in JS/TS the import-confirmed factories `tool(...)` from `ai`, `@openai/agents` or `@langchain/core/tools`, Mastra `createTool(...)`, CopilotKit `useCopilotAction(...)`). `n_tools` still counts distinct tool names.
+- `n_tool_definitions` and `tool_definition_sites`: every confirmed tool definition (decorators such as `@tool` / `@function_tool`, `BaseTool` subclasses, `FunctionTool(...)`, MCP `@mcp.tool` / `server.tool(...)`, and in JS/TS the import-confirmed factories `tool(...)` from `ai`, `@openai/agents` or `@langchain/core/tools`, Mastra `createTool(...)`, CopilotKit `useCopilotAction(...)`). `n_tools` still counts distinct tool names: defined, or bound to an agent or a model. A bound list whose tools cannot be resolved statically (a parameter, `await loadTools()`) appears in the evidence as `...name` and is not counted as a tool.
 - `n_tool_interactions` and `tool_interaction_evidence`, split into `n_tool_bindings` (tools handed to an agent, `bind_agent`, or to a model with `.bind_tools(...)` / `create(tools=...)`, `bind_model`), `n_tool_invocations` (a confirmed tool called directly, `search.invoke(...)`) and `n_mcp_tool_calls` (`session.call_tool(...)` / `client.callTool(...)` in a file importing an MCP SDK).
 
 Every store, write, read, tool definition and tool interaction keeps the same evidence: `file`, `line`, `line_content` (the line of code), `package` (the top-level import, e.g. `chromadb`, `@langchain/community`) and `module` (the full import path), `framework`, `matched` (the pattern detected) and `params` (the call's arguments as source text, one per entry; for a decorated tool function, its parameters).
@@ -111,7 +119,7 @@ Each record also has `framework_usage`, a stricter version of the crawler's depe
 - `declared_only`: found by the crawler in the dependency manifest but not imported in the scanned code.
 - `passes_instantiation_filter`: true when `instantiated` is not empty.
 
-Test, example, and vendored directories are never scanned, so these describe application code only.
+Test, fixture, benchmark, example, and vendored directories (`test(s)`, `__tests__`, `__mocks__`, `fixtures`, `e2e`, `benchmark(s)`, `evals`, `examples`, `node_modules`, ...; `EXCLUDED_DIR_NAMES` in `scan_api.py`) and `*.test.*` / `*.spec.*` / `test_*.py` files are never scanned, so these describe application code only.
 
 Files ending in `.meta.json` contain provenance and progress information such as input and pattern paths, start/end times, sessions, and scanned/failed/skipped counts.
 

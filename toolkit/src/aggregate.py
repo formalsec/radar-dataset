@@ -111,7 +111,7 @@ def load_repo_filter(path):
     return keep - {""}
 
 
-def main():
+def parse_args():
     output_timestamp = utc_now_compact()
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("scan_json", help="output file from scan_api.py")
@@ -130,16 +130,19 @@ def main():
     ap.add_argument("--require-instantiation", action="store_true",
                     help="only count repositories whose code actually calls a tracked framework "
                          "(framework_usage.passes_instantiation_filter), not just imports or declares one")
-    args = ap.parse_args()
+    return ap.parse_args()
 
-    records = repair_and_load(args.scan_json)
-    n_in_file = len(records)
-    if args.repos:
-        keep = load_repo_filter(args.repos)
+
+def select_records(records, repos_path=None, require_instantiation=False):
+    """Apply --repos and --require-instantiation -> (records kept, number
+    dropped for not instantiating a framework)."""
+    if repos_path:
+        keep = load_repo_filter(repos_path)
+        n_before = len(records)
         records = [r for r in records if _repo_key(r.get("repo_url") or r.get("repo_name")) in keep]
-        print(f"--repos: {len(records)} of {n_in_file} records are in {args.repos} ({len(keep)} listed)")
+        print(f"--repos: {len(records)} of {n_before} records are in {repos_path} ({len(keep)} listed)")
     n_not_instantiating = 0
-    if args.require_instantiation:
+    if require_instantiation:
         # Every scanned record, not just one: a scan resumed from an older
         # file mixes records with and without the field, and the ones
         # without would silently be dropped as "not instantiating".
@@ -153,9 +156,16 @@ def main():
         dropped_ids = {id(r) for r in dropped}
         records = [r for r in records if id(r) not in dropped_ids]
         print(f"--require-instantiation: dropped {n_not_instantiating} repos that never call a tracked framework")
-    scanned = [r for r in records if r.get("status") == "scanned" and r.get("radar_summary")]
-    failed = [r for r in records if r.get("status") != "scanned"]
+    return records, n_not_instantiating
 
+
+REPO_FIELDS = ("repo_name", "repo_url", "stars", "n_agents", "n_custom_agents", "n_tools", "n_skills",
+               "n_tool_definition_markers", "has_rag", "n_stores", *RAG_TOOL_FIELDS,
+               "passes_instantiation_filter")
+
+
+def repo_rows(scanned):
+    """One row per scanned repo (the per-repo CSV), most agents first."""
     rows = []
     for r in scanned:
         rs = r["radar_summary"]
@@ -173,102 +183,108 @@ def main():
             **{field: rs.get(field, 0) for field in RAG_TOOL_FIELDS},
             "passes_instantiation_filter": r.get("framework_usage", {}).get("passes_instantiation_filter"),
         })
-
     rows.sort(key=lambda x: x["n_agents"], reverse=True)
+    return rows
 
-    total_agents = sum(x["n_agents"] for x in rows)
-    total_custom_agents = sum(x["n_custom_agents"] for x in rows)
-    total_tools = sum(x["n_tools"] for x in rows)
-    total_skills = sum(x["n_skills"] for x in rows)
-    n_repos_with_agents = sum(1 for x in rows if x["n_agents"] > 0)
-    n_repos_with_tools = sum(1 for x in rows if x["n_tools"] > 0)
-    n_repos_with_skills = sum(1 for x in rows if x["n_skills"] > 0)
-    n_repos_with_rag = sum(1 for x in rows if x["has_rag"])
 
-    print(f"Records counted: {len(records)}  (scanned={len(scanned)}, failed={len(failed)})\n")
+def corpus_totals(rows, *, n_in_file, n_counted, n_not_instantiating, n_failed):
+    """The totals JSON: corpus totals plus, per count, how many repos have each value."""
+    return {
+        "repos_in_file": n_in_file,
+        "repos_counted": n_counted,
+        "repos_dropped_not_instantiating": n_not_instantiating,
+        "repos_scanned": len(rows),
+        "repos_failed": n_failed,
+        "total_n_agents": sum(x["n_agents"] for x in rows),
+        "total_n_custom_agents": sum(x["n_custom_agents"] for x in rows),
+        "total_n_tools": sum(x["n_tools"] for x in rows),
+        "total_n_skills": sum(x["n_skills"] for x in rows),
+        "repos_with_at_least_1_agent": sum(1 for x in rows if x["n_agents"] > 0),
+        "repos_with_at_least_1_tool": sum(1 for x in rows if x["n_tools"] > 0),
+        "repos_with_at_least_1_skill": sum(1 for x in rows if x["n_skills"] > 0),
+        "repos_with_rag": sum(1 for x in rows if x["has_rag"]),
+        "total_n_stores": sum(x["n_stores"] for x in rows),
+        **{f"total_{field}": sum(x[field] for x in rows) for field in RAG_TOOL_FIELDS},
+        "repos_with_rag_interactions": sum(1 for x in rows if x["n_rag_interactions"]),
+        "repos_with_tool_definitions": sum(1 for x in rows if x["n_tool_definitions"]),
+        "repos_with_tool_interactions": sum(1 for x in rows if x["n_tool_interactions"]),
+        # value -> number of repos with that value, for histograms
+        "distributions": {
+            field: {str(value): n for value, n in sorted(Counter(x[field] for x in rows).items())}
+            for field in COUNT_FIELDS
+        },
+    }
+
+
+def print_report(rows, totals, failed, top):
+    print(f"Records counted: {totals['repos_counted']}  (scanned={len(rows)}, failed={len(failed)})\n")
 
     print(f"{'repo_name':<50} {'stars':>8} {'n_agents':>9} {'n_custom':>9} {'n_tools':>8} {'n_skills':>8} {'has_rag':>8}")
-    for x in rows[:args.top]:
+    for x in rows[:top]:
         print(f"{x['repo_name']:<50} {x['stars'] or 0:>8} {x['n_agents']:>9} "
               f"{x['n_custom_agents']:>9} {x['n_tools']:>8} {x['n_skills']:>8} {str(x['has_rag']):>8}")
-    if len(rows) > args.top:
-        print(f"... ({len(rows) - args.top} more repos, use --top to see more or --csv for the full table)")
+    if len(rows) > top:
+        print(f"... ({len(rows) - top} more repos, use --top to see more or --csv for the full table)")
 
     print("\n--- Corpus totals ---")
-    print(f"repos scanned:                {len(scanned)}")
+    print(f"repos scanned:                {len(rows)}")
     print(f"repos failed:                 {len(failed)}")
-    print(f"total n_agents:               {total_agents}")
-    print(f"total n_custom_agents:        {total_custom_agents}")
-    print(f"total n_tools:                {total_tools}")
-    print(f"total n_skills:               {total_skills}")
-    print(f"repos with >=1 agent:         {n_repos_with_agents}")
-    print(f"repos with >=1 tool:          {n_repos_with_tools}")
-    print(f"repos with >=1 skill:         {n_repos_with_skills}")
-    print(f"repos with RAG/memory store:  {n_repos_with_rag}")
+    print(f"total n_agents:               {totals['total_n_agents']}")
+    print(f"total n_custom_agents:        {totals['total_n_custom_agents']}")
+    print(f"total n_tools:                {totals['total_n_tools']}")
+    print(f"total n_skills:               {totals['total_n_skills']}")
+    print(f"repos with >=1 agent:         {totals['repos_with_at_least_1_agent']}")
+    print(f"repos with >=1 tool:          {totals['repos_with_at_least_1_tool']}")
+    print(f"repos with >=1 skill:         {totals['repos_with_at_least_1_skill']}")
+    print(f"repos with RAG/memory store:  {totals['repos_with_rag']}")
 
     if failed:
         print(f"\n--- Failed repos ({len(failed)}) ---")
         for r in failed:
             print(f"  {r.get('repo_name')}: {r.get('error')}")
 
-    if args.csv:
-        with open(args.csv, "w", newline="", encoding="utf-8") as f:
-            writer = csv.DictWriter(f, fieldnames=["repo_name", "repo_url", "stars", "n_agents",
-                                                     "n_custom_agents", "n_tools",
-                                                     "n_skills",
-                                                     "n_tool_definition_markers", "has_rag",
-                                                     "n_stores", *RAG_TOOL_FIELDS,
-                                                     "passes_instantiation_filter"])
-            writer.writeheader()
-            writer.writerows(rows)
-        print(f"\nWrote per-repo CSV to {args.csv}")
 
-    if args.totals_json:
-        totals = {
-            "repos_in_file": n_in_file,
-            "repos_counted": len(records),
-            "repos_dropped_not_instantiating": n_not_instantiating,
-            "repos_scanned": len(scanned),
-            "repos_failed": len(failed),
-            "total_n_agents": total_agents,
-            "total_n_custom_agents": total_custom_agents,
-            "total_n_tools": total_tools,
-            "total_n_skills": total_skills,
-            "repos_with_at_least_1_agent": n_repos_with_agents,
-            "repos_with_at_least_1_tool": n_repos_with_tools,
-            "repos_with_at_least_1_skill": n_repos_with_skills,
-            "repos_with_rag": n_repos_with_rag,
-            "total_n_stores": sum(x["n_stores"] for x in rows),
-            **{f"total_{field}": sum(x[field] for x in rows) for field in RAG_TOOL_FIELDS},
-            "repos_with_rag_interactions": sum(1 for x in rows if x["n_rag_interactions"]),
-            "repos_with_tool_definitions": sum(1 for x in rows if x["n_tool_definitions"]),
-            "repos_with_tool_interactions": sum(1 for x in rows if x["n_tool_interactions"]),
-            # value -> number of repos with that value, for histograms
-            "distributions": {
-                field: {str(value): n for value, n in sorted(Counter(x[field] for x in rows).items())}
-                for field in COUNT_FIELDS
-            },
-        }
-        with open(args.totals_json, "w", encoding="utf-8") as f:
-            json.dump(totals, f, indent=2)
-        print(f"Wrote corpus totals to {args.totals_json}")
-
-    if args.elements_csv:
+def write_csv(path, fieldnames, rows):
+    with open(path, "w", newline="", encoding="utf-8") as f:
+        writer = csv.DictWriter(f, fieldnames=fieldnames)
+        writer.writeheader()
         n = 0
-        with open(args.elements_csv, "w", newline="", encoding="utf-8") as f:
-            writer = csv.DictWriter(f, fieldnames=ELEMENT_FIELDS)
-            writer.writeheader()
-            for r in scanned:
-                for e in iter_elements(r):
-                    writer.writerow(e)
-                    n += 1
+        for row in rows:
+            writer.writerow(row)
+            n += 1
+    return n
+
+
+def write_json(path, data, **kwargs):
+    with open(path, "w", encoding="utf-8") as f:
+        json.dump(data, f, indent=2, **kwargs)
+
+
+def main():
+    args = parse_args()
+    records = repair_and_load(args.scan_json)
+    n_in_file = len(records)
+    records, n_not_instantiating = select_records(records, args.repos, args.require_instantiation)
+    scanned = [r for r in records if r.get("status") == "scanned" and r.get("radar_summary")]
+    failed = [r for r in records if r.get("status") != "scanned"]
+
+    rows = repo_rows(scanned)
+    totals = corpus_totals(rows, n_in_file=n_in_file, n_counted=len(records),
+                           n_not_instantiating=n_not_instantiating, n_failed=len(failed))
+    print_report(rows, totals, failed, args.top)
+
+    if args.csv:
+        write_csv(args.csv, REPO_FIELDS, rows)
+        print(f"\nWrote per-repo CSV to {args.csv}")
+    if args.totals_json:
+        write_json(args.totals_json, totals)
+        print(f"Wrote corpus totals to {args.totals_json}")
+    if args.elements_csv:
+        n = write_csv(args.elements_csv, ELEMENT_FIELDS, (e for r in scanned for e in iter_elements(r)))
         print(f"Wrote {n} RAG/tool elements to {args.elements_csv}")
-
     if args.api_json:
-        with open(args.api_json, "w", encoding="utf-8") as f:
-            json.dump(api_catalogue(scanned), f, indent=2, ensure_ascii=False)
+        write_json(args.api_json, api_catalogue(scanned), ensure_ascii=False)
         print(f"Wrote the API catalogue to {args.api_json}")
-
 
 if __name__ == "__main__":
     sys.exit(main())

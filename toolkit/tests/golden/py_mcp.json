@@ -1,0 +1,114 @@
+{
+ "_detected_frameworks": [
+  "MCP SDK"
+ ],
+ "_framework_call_counts": {
+  "MCP SDK": 4
+ },
+ "_imported_frameworks": [
+  "MCP SDK"
+ ],
+ "files_scanned": 2,
+ "files_with_parse_errors": 0,
+ "other_findings": [],
+ "radar_summary": {
+  "agent_evidence": [],
+  "custom_agent_evidence": [],
+  "has_confirmed_llm_tool_calling": false,
+  "has_rag": false,
+  "llm_tool_names": [],
+  "n_agents": 0,
+  "n_confirmed_tool_definitions": 2,
+  "n_custom_agents": 0,
+  "n_mcp_tool_calls": 1,
+  "n_rag_interactions": 0,
+  "n_rag_reads": 0,
+  "n_rag_writes": 0,
+  "n_skills": 0,
+  "n_stores": 0,
+  "n_stores_read": 0,
+  "n_stores_written": 0,
+  "n_tool_bindings": 0,
+  "n_tool_definition_markers": 2,
+  "n_tool_definitions": 2,
+  "n_tool_interactions": 1,
+  "n_tool_invocations": 0,
+  "n_tools": 2,
+  "rag_interaction_evidence": [],
+  "rag_read_frameworks": [],
+  "rag_readers": [],
+  "rag_write_frameworks": [],
+  "rag_writers": [],
+  "shared_across_agents": false,
+  "skill_evidence": [],
+  "store_backends": [],
+  "store_evidence": [],
+  "store_frameworks": [],
+  "tool_definition_evidence": [
+   {
+    "file": "server.py",
+    "line": 6,
+    "line_content": "@mcp.tool()",
+    "matched": "@mcp.tool"
+   },
+   {
+    "file": "server.py",
+    "line": 12,
+    "line_content": "@mcp.tool()",
+    "matched": "@mcp.tool"
+   }
+  ],
+  "tool_definition_sites": [
+   {
+    "file": "server.py",
+    "framework": "MCP SDK",
+    "line": 6,
+    "line_content": "@mcp.tool()",
+    "matched": "@mcp.tool",
+    "module": "mcp.server.fastmcp",
+    "name": "add",
+    "package": "mcp",
+    "params": [
+     "a: int",
+     "b: int"
+    ]
+   },
+   {
+    "file": "server.py",
+    "framework": "MCP SDK",
+    "line": 12,
+    "line_content": "@mcp.tool()",
+    "matched": "@mcp.tool",
+    "module": "mcp.server.fastmcp",
+    "name": "echo",
+    "package": "mcp",
+    "params": [
+     "text: str"
+    ]
+   }
+  ],
+  "tool_interaction_evidence": [
+   {
+    "file": "client.py",
+    "framework": "MCP SDK",
+    "kind": "mcp_call",
+    "line": 13,
+    "line_content": "result = await session.call_tool(\"add\", {\"a\": 1, \"b\": 2})",
+    "matched": ".call_tool(",
+    "module": "mcp",
+    "name": "add",
+    "package": "mcp",
+    "params": [
+     "'add'",
+     "{'a': 1, 'b': 2}"
+    ],
+    "tools": [
+     "add"
+    ],
+    "variable": "session"
+   }
+  ],
+  "unsanitized_writes": false
+ },
+ "total_files": 2
+}

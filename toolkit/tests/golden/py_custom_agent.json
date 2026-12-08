@@ -1,0 +1,91 @@
+{
+ "_detected_frameworks": [
+  "OpenAI SDK"
+ ],
+ "_framework_call_counts": {
+  "OpenAI SDK": 1
+ },
+ "_imported_frameworks": [
+  "OpenAI SDK"
+ ],
+ "files_scanned": 1,
+ "files_with_parse_errors": 0,
+ "other_findings": [
+  {
+   "file": "loop.py",
+   "framework": null,
+   "line": 23,
+   "line_content": "class FileAgent:",
+   "matched": "class FileAgent",
+   "name": null,
+   "type": "agent_marker"
+  }
+ ],
+ "radar_summary": {
+  "agent_evidence": [],
+  "custom_agent_evidence": [
+   {
+    "file": "loop.py",
+    "framework": "OpenAI SDK",
+    "line": 30,
+    "line_content": "resp = client.chat.completions.create(model=\"gpt-4o\", messages=self.messages, tools=TOOLS)",
+    "matched": "client.chat.completions.create(",
+    "name": "client",
+    "tool_names": null
+   }
+  ],
+  "has_confirmed_llm_tool_calling": true,
+  "has_rag": false,
+  "llm_tool_names": [],
+  "n_agents": 0,
+  "n_confirmed_tool_definitions": 0,
+  "n_custom_agents": 1,
+  "n_mcp_tool_calls": 0,
+  "n_rag_interactions": 0,
+  "n_rag_reads": 0,
+  "n_rag_writes": 0,
+  "n_skills": 0,
+  "n_stores": 0,
+  "n_stores_read": 0,
+  "n_stores_written": 0,
+  "n_tool_bindings": 1,
+  "n_tool_definition_markers": 0,
+  "n_tool_definitions": 0,
+  "n_tool_interactions": 1,
+  "n_tool_invocations": 0,
+  "n_tools": 0,
+  "rag_interaction_evidence": [],
+  "rag_read_frameworks": [],
+  "rag_readers": [],
+  "rag_write_frameworks": [],
+  "rag_writers": [],
+  "shared_across_agents": false,
+  "skill_evidence": [],
+  "store_backends": [],
+  "store_evidence": [],
+  "store_frameworks": [],
+  "tool_definition_evidence": [],
+  "tool_definition_sites": [],
+  "tool_interaction_evidence": [
+   {
+    "file": "loop.py",
+    "framework": "OpenAI SDK",
+    "kind": "bind_model",
+    "line": 30,
+    "line_content": "resp = client.chat.completions.create(model=\"gpt-4o\", messages=self.messages, tools=TOOLS)",
+    "matched": "client.chat.completions.create(",
+    "module": "openai",
+    "name": "client",
+    "package": "openai",
+    "params": [
+     "model='gpt-4o'",
+     "messages=self.messages",
+     "tools=TOOLS"
+    ],
+    "tools": []
+   }
+  ],
+  "unsanitized_writes": false
+ },
+ "total_files": 1
+}

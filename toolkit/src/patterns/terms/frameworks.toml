@@ -1,0 +1,62 @@
+# Which framework an import belongs to. Loaded by detector/frameworks.py.
+#
+# This is how every creation is confirmed: a call like `Agent(` only counts for
+# a framework when the name was imported from that framework's package. It is
+# also the only way to break a tie between two frameworks listing the exact
+# same pattern (Agno and CrewAI both list a bare `Agent(`).
+
+# Top-level module of a Python import -> framework.
+# TODO: extend as real repos surface more import styles not covered here.
+[module_to_framework]
+crewai = "CrewAI"
+autogen = "AutoGen"
+pyautogen = "AutoGen"
+# AutoGen 0.4+ split into these packages (`from autogen_agentchat.agents
+# import AssistantAgent`); without them no current AutoGen code confirms.
+autogen_agentchat = "AutoGen"
+autogen_core = "AutoGen"
+autogen_ext = "AutoGen"
+agno = "Agno"
+langchain = "LangChain"
+langgraph = "LangGraph"
+llama_index = "LlamaIndex"
+haystack = "Haystack"
+pydantic_ai = "Pydantic AI"
+smolagents = "Smolagents"
+agents = "OpenAI Agents SDK"
+beeai_framework = "Bee Agent Framework"
+bee_agent_framework = "Bee Agent Framework"
+deepagents = "Deep Agents"
+camel = "CAMEL"
+chromadb = "Chroma"
+qdrant_client = "Qdrant"
+pinecone = "Pinecone"
+weaviate = "Weaviate"
+pgvector = "PGVector"
+pymilvus = "Milvus"
+mem0 = "Mem0"
+zep_python = "Zep"
+zep_cloud = "Zep"
+openai = "OpenAI SDK"
+anthropic = "Anthropic SDK"
+claude_agent_sdk = "Claude Agent SDK"
+claude_code_sdk = "Claude Agent SDK"
+google = "Google GenAI"  # google.genai / google.generativeai; google.adk is overridden below
+together = "Together SDK"
+groq = "Groq SDK"
+mistralai = "Mistral SDK"
+instructor = "Instructor"
+playwright = "Playwright"
+browser_use = "Browser-use"
+e2b = "E2B"
+composio = "Composio"
+mcp = "MCP SDK"
+fastmcp = "FastMCP"
+a2a = "A2A SDK"
+a2a_sdk = "A2A SDK"
+
+# Submodule overrides, checked BEFORE module_to_framework: a submodule that
+# belongs to a different framework than its top-level package (google.adk is
+# Google's Agent Development Kit, not Google GenAI).
+[module_subpath_to_framework]
+"google.adk" = "Google ADK"

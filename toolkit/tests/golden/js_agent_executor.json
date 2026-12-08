@@ -1,0 +1,133 @@
+{
+ "_detected_frameworks": [
+  "LangChain"
+ ],
+ "_framework_call_counts": {
+  "LangChain": 5
+ },
+ "_imported_frameworks": [
+  "LangChain"
+ ],
+ "files_scanned": 1,
+ "files_with_parse_errors": 0,
+ "other_findings": [
+  {
+   "file": "src/agent.ts",
+   "framework": null,
+   "line": 12,
+   "line_content": "const agent = await createOpenAIToolsAgent({ llm, tools: [clock], prompt: undefined as any });",
+   "matched": "agent =",
+   "name": null,
+   "type": "agent_marker"
+  }
+ ],
+ "radar_summary": {
+  "agent_evidence": [
+   {
+    "file": "src/agent.ts",
+    "framework": "LangChain",
+    "line": 12,
+    "line_content": "const agent = await createOpenAIToolsAgent({ llm, tools: [clock], prompt: undefined as any });",
+    "matched": "createOpenAIToolsAgent(",
+    "module": "langchain/agents",
+    "name": "agent",
+    "package": "langchain",
+    "params": [
+     "{ llm, tools: [clock], prompt: undefined as any }"
+    ],
+    "tools_bound": [
+     "clock"
+    ]
+   },
+   {
+    "file": "src/agent.ts",
+    "framework": "LangChain",
+    "line": 19,
+    "line_content": "return new AgentExecutor({ agent: other as any, tools: [] });",
+    "matched": "new AgentExecutor(",
+    "module": "langchain/agents",
+    "name": null,
+    "package": "langchain",
+    "params": [
+     "{ agent: other as any, tools: [] }"
+    ],
+    "tools_bound": []
+   }
+  ],
+  "custom_agent_evidence": [],
+  "has_confirmed_llm_tool_calling": false,
+  "has_rag": false,
+  "llm_tool_names": [],
+  "n_agents": 2,
+  "n_confirmed_tool_definitions": 1,
+  "n_custom_agents": 0,
+  "n_mcp_tool_calls": 0,
+  "n_rag_interactions": 0,
+  "n_rag_reads": 0,
+  "n_rag_writes": 0,
+  "n_skills": 0,
+  "n_stores": 0,
+  "n_stores_read": 0,
+  "n_stores_written": 0,
+  "n_tool_bindings": 1,
+  "n_tool_definition_markers": 1,
+  "n_tool_definitions": 1,
+  "n_tool_interactions": 1,
+  "n_tool_invocations": 0,
+  "n_tools": 1,
+  "rag_interaction_evidence": [],
+  "rag_read_frameworks": [],
+  "rag_readers": [],
+  "rag_write_frameworks": [],
+  "rag_writers": [],
+  "shared_across_agents": false,
+  "skill_evidence": [],
+  "store_backends": [],
+  "store_evidence": [],
+  "store_frameworks": [],
+  "tool_definition_evidence": [
+   {
+    "file": "src/agent.ts",
+    "line": 5,
+    "line_content": "const clock = new DynamicTool({",
+    "matched": "new DynamicTool("
+   }
+  ],
+  "tool_definition_sites": [
+   {
+    "file": "src/agent.ts",
+    "framework": "LangChain",
+    "line": 5,
+    "line_content": "const clock = new DynamicTool({",
+    "matched": "new DynamicTool(",
+    "module": "@langchain/core/tools",
+    "name": "clock",
+    "package": "@langchain/core",
+    "params": [
+     "{ name: \"clock\", description: \"Current time\", func: async () => new Date().toISOString(), }"
+    ]
+   }
+  ],
+  "tool_interaction_evidence": [
+   {
+    "file": "src/agent.ts",
+    "framework": "LangChain",
+    "kind": "bind_agent",
+    "line": 12,
+    "line_content": "const agent = await createOpenAIToolsAgent({ llm, tools: [clock], prompt: undefined as any });",
+    "matched": "createOpenAIToolsAgent(",
+    "module": "langchain/agents",
+    "name": "agent",
+    "package": "langchain",
+    "params": [
+     "{ llm, tools: [clock], prompt: undefined as any }"
+    ],
+    "tools": [
+     "clock"
+    ]
+   }
+  ],
+  "unsanitized_writes": false
+ },
+ "total_files": 1
+}

@@ -1,0 +1,133 @@
+{
+ "_detected_frameworks": [
+  "Browser-use",
+  "Pydantic AI"
+ ],
+ "_framework_call_counts": {
+  "Browser-use": 2,
+  "Pydantic AI": 1
+ },
+ "_imported_frameworks": [
+  "Browser-use",
+  "Pydantic AI"
+ ],
+ "files_scanned": 1,
+ "files_with_parse_errors": 0,
+ "other_findings": [],
+ "radar_summary": {
+  "agent_evidence": [
+   {
+    "file": "app.py",
+    "framework": "Pydantic AI",
+    "line": 6,
+    "line_content": "support = Agent(\"openai:gpt-4o\", system_prompt=\"Help the user.\")",
+    "matched": "Agent(",
+    "module": "pydantic_ai",
+    "name": "support",
+    "package": "pydantic_ai",
+    "params": [
+     "'openai:gpt-4o'",
+     "system_prompt='Help the user.'"
+    ],
+    "tools_bound": []
+   },
+   {
+    "file": "app.py",
+    "framework": "Browser-use",
+    "line": 27,
+    "line_content": "browser = BrowserAgent(task=\"find docs\", llm=None, controller=controller)",
+    "matched": "BrowserAgent(",
+    "module": "browser_use",
+    "name": "browser",
+    "package": "browser_use",
+    "params": [
+     "task='find docs'",
+     "llm=None",
+     "controller=controller"
+    ],
+    "tools_bound": []
+   }
+  ],
+  "custom_agent_evidence": [],
+  "has_confirmed_llm_tool_calling": false,
+  "has_rag": false,
+  "llm_tool_names": [],
+  "n_agents": 2,
+  "n_confirmed_tool_definitions": 3,
+  "n_custom_agents": 0,
+  "n_mcp_tool_calls": 0,
+  "n_rag_interactions": 0,
+  "n_rag_reads": 0,
+  "n_rag_writes": 0,
+  "n_skills": 0,
+  "n_stores": 0,
+  "n_stores_read": 0,
+  "n_stores_written": 0,
+  "n_tool_bindings": 0,
+  "n_tool_definition_markers": 1,
+  "n_tool_definitions": 3,
+  "n_tool_interactions": 0,
+  "n_tool_invocations": 0,
+  "n_tools": 3,
+  "rag_interaction_evidence": [],
+  "rag_read_frameworks": [],
+  "rag_readers": [],
+  "rag_write_frameworks": [],
+  "rag_writers": [],
+  "shared_across_agents": false,
+  "skill_evidence": [],
+  "store_backends": [],
+  "store_evidence": [],
+  "store_frameworks": [],
+  "tool_definition_evidence": [
+   {
+    "file": "app.py",
+    "line": 22,
+    "line_content": "@controller.action(\"Save a page\")",
+    "matched": "@controller.action"
+   }
+  ],
+  "tool_definition_sites": [
+   {
+    "file": "app.py",
+    "framework": "Pydantic AI",
+    "line": 9,
+    "line_content": "@support.tool",
+    "matched": "@support.tool",
+    "module": "pydantic_ai",
+    "name": "balance",
+    "package": "pydantic_ai",
+    "params": [
+     "ctx: RunContext[int]"
+    ]
+   },
+   {
+    "file": "app.py",
+    "framework": "Pydantic AI",
+    "line": 14,
+    "line_content": "@support.tool_plain",
+    "matched": "@support.tool_plain",
+    "module": "pydantic_ai",
+    "name": "roll",
+    "package": "pydantic_ai",
+    "params": []
+   },
+   {
+    "file": "app.py",
+    "framework": "Browser-use",
+    "line": 22,
+    "line_content": "@controller.action(\"Save a page\")",
+    "matched": "@controller.action",
+    "module": "browser_use",
+    "name": "save_page",
+    "package": "browser_use",
+    "params": [
+     "url: str"
+    ]
+   }
+  ],
+  "tool_interaction_evidence": [],
+  "unsanitized_writes": false
+ },
+ "total_files": 1
+}

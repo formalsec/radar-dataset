@@ -112,9 +112,14 @@
         "LlamaIndex": [
           "@step",
           "AgentRunner(",
+          "FunctionCallingAgent.from_tools(",
           "FunctionCallingAgentWorker(",
+          "FunctionCallingAgentWorker.from_tools(",
           "OpenAIAgent(",
+          "OpenAIAgent.from_tools(",
           "ReActAgent(",
+          "ReActAgent.from_tools(",
+          "ReActAgentWorker.from_tools(",
           "StartEvent",
           "StopEvent",
           "Workflow("
@@ -917,6 +922,12 @@
         "Agno": [
           "@tool"
         ],
+        "AutoGen": [
+          ".register_for_llm",
+          "FunctionTool(",
+          "from autogen_core.tools import FunctionTool",
+          "register_function("
+        ],
         "Browser-use": [
           "@controller.action",
           "from browser_use import Controller"
@@ -946,6 +957,7 @@
         "LlamaIndex": [
           "FunctionTool.from_defaults(",
           "QueryEngineTool(",
+          "QueryEngineTool.from_defaults(",
           "from llama_index.core.tools import FunctionTool"
         ],
         "MCP SDK": [
@@ -976,6 +988,9 @@
       "generic": {},
       "framework_languages": {
         "Agno": [
+          "python"
+        ],
+        "AutoGen": [
           "python"
         ],
         "Browser-use": [

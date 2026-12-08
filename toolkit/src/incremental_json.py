@@ -134,7 +134,8 @@ def repair_and_load(path):
     (dropping a partial trailing record if the file was cut off
     mid-write), or [] if nothing usable is found.
     """
-    text = open(path, encoding="utf-8").read()
+    with open(path, encoding="utf-8") as f:
+        text = f.read()
     try:
         return json.loads(text)
     except json.JSONDecodeError:

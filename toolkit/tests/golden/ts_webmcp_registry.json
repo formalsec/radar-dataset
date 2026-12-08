@@ -1,0 +1,108 @@
+{
+ "_detected_frameworks": [
+  "MCP SDK"
+ ],
+ "_framework_call_counts": {
+  "MCP SDK": 1
+ },
+ "_imported_frameworks": [
+  "MCP SDK"
+ ],
+ "files_scanned": 4,
+ "files_with_parse_errors": 0,
+ "other_findings": [],
+ "radar_summary": {
+  "agent_evidence": [],
+  "custom_agent_evidence": [],
+  "has_confirmed_llm_tool_calling": false,
+  "has_rag": false,
+  "llm_tool_names": [],
+  "n_agents": 0,
+  "n_confirmed_tool_definitions": 3,
+  "n_custom_agents": 0,
+  "n_mcp_tool_calls": 0,
+  "n_rag_interactions": 0,
+  "n_rag_reads": 0,
+  "n_rag_writes": 0,
+  "n_skills": 0,
+  "n_stores": 0,
+  "n_stores_read": 0,
+  "n_stores_written": 0,
+  "n_tool_bindings": 0,
+  "n_tool_definition_markers": 3,
+  "n_tool_definitions": 3,
+  "n_tool_interactions": 0,
+  "n_tool_invocations": 0,
+  "n_tools": 3,
+  "rag_interaction_evidence": [],
+  "rag_read_frameworks": [],
+  "rag_readers": [],
+  "rag_write_frameworks": [],
+  "rag_writers": [],
+  "shared_across_agents": false,
+  "skill_evidence": [],
+  "store_backends": [],
+  "store_evidence": [],
+  "store_frameworks": [],
+  "tool_definition_evidence": [
+   {
+    "file": "src/server.ts",
+    "line": 8,
+    "line_content": "server.setRequestHandler(ListToolsRequestSchema, async () => ({ tools: TOOL_REGISTRY }));",
+    "matched": "server.setRequestHandler(ListToolsRequestSchema"
+   },
+   {
+    "file": "src/webmcp.ts",
+    "line": 1,
+    "line_content": "// WebMCP: a tool object registered with provider.registerTool(...)",
+    "matched": "registerTool("
+   },
+   {
+    "file": "src/webmcp.ts",
+    "line": 10,
+    "line_content": "provider.registerTool(openBrief);",
+    "matched": "registerTool("
+   }
+  ],
+  "tool_definition_sites": [
+   {
+    "file": "src/server.ts",
+    "framework": "MCP SDK",
+    "line": 8,
+    "line_content": "server.setRequestHandler(ListToolsRequestSchema, async () => ({ tools: TOOL_REGISTRY }));",
+    "matched": "TOOL_REGISTRY",
+    "module": "@modelcontextprotocol/sdk/server/index.js",
+    "name": "cache_get",
+    "package": "@modelcontextprotocol/sdk",
+    "params": []
+   },
+   {
+    "file": "src/server.ts",
+    "framework": "MCP SDK",
+    "line": 8,
+    "line_content": "server.setRequestHandler(ListToolsRequestSchema, async () => ({ tools: TOOL_REGISTRY }));",
+    "matched": "TOOL_REGISTRY",
+    "module": "@modelcontextprotocol/sdk/server/index.js",
+    "name": "rpc_call",
+    "package": "@modelcontextprotocol/sdk",
+    "params": []
+   },
+   {
+    "file": "src/webmcp.ts",
+    "framework": null,
+    "line": 10,
+    "line_content": "provider.registerTool(openBrief);",
+    "matched": "registerTool(",
+    "module": null,
+    "name": "open_brief",
+    "package": null,
+    "params": [
+     "openBrief"
+    ]
+   }
+  ],
+  "tool_interaction_evidence": [],
+  "unsanitized_writes": false
+ },
+ "total_files": 4
+}

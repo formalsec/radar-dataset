@@ -1,0 +1,46 @@
+# LLM SDK clients (Python). A hand-rolled agent is recognised by tools being
+# handed to a CONFIRMED client: whatever it builds internally, it has to pass
+# its tools through the SDK's own `tools=` parameter to reach the model.
+# Loaded by detector/python/llm_clients.py.
+
+# Request methods that can carry `tools=`:
+# .chat.completions.create(, .messages.create(, .messages.stream(
+tool_call_methods = ["create", "stream"]
+
+# Client class -> SDK. The class must also be imported from that SDK.
+[constructors]
+OpenAI = "OpenAI SDK"
+AsyncOpenAI = "OpenAI SDK"
+AzureOpenAI = "OpenAI SDK"
+AsyncAzureOpenAI = "OpenAI SDK"
+Anthropic = "Anthropic SDK"
+AsyncAnthropic = "Anthropic SDK"
+# Provider SDKs; Mistral request paths are handled separately in the code.
+Groq = "Groq SDK"
+AsyncGroq = "Groq SDK"
+Mistral = "Mistral SDK"  # mistralai v1+ client class
+MistralClient = "Mistral SDK"  # pre-1.0
+Together = "Together SDK"
+AsyncTogether = "Together SDK"
+
+# Provider API-key variables: evidence for a client class that is not in the
+# list above (only counted together with a recognisable request path).
+[env_var_providers]
+GROQ_API_KEY = "Groq SDK"
+TOGETHER_API_KEY = "Together SDK"
+MISTRAL_API_KEY = "Mistral SDK"
+COHERE_API_KEY = "Cohere SDK"
+DEEPSEEK_API_KEY = "DeepSeek SDK"
+XAI_API_KEY = "xAI SDK"
+GROK_API_KEY = "xAI SDK"
+OPENROUTER_API_KEY = "OpenRouter"
+FIREWORKS_API_KEY = "Fireworks SDK"
+PERPLEXITY_API_KEY = "Perplexity SDK"
+REPLICATE_API_TOKEN = "Replicate"
+HUGGINGFACE_API_KEY = "HuggingFace"
+HUGGINGFACEHUB_API_TOKEN = "HuggingFace"
+HF_TOKEN = "HuggingFace"
+GOOGLE_API_KEY = "Google GenAI"
+GEMINI_API_KEY = "Google GenAI"
+CEREBRAS_API_KEY = "Cerebras SDK"
+NVIDIA_API_KEY = "NVIDIA NIM"

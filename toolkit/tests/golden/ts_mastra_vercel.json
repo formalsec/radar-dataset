@@ -1,0 +1,158 @@
+{
+ "_detected_frameworks": [
+  "Mastra",
+  "Vercel AI SDK"
+ ],
+ "_framework_call_counts": {
+  "Mastra": 2,
+  "Vercel AI SDK": 4
+ },
+ "_imported_frameworks": [
+  "Mastra",
+  "Vercel AI SDK"
+ ],
+ "files_scanned": 2,
+ "files_with_parse_errors": 0,
+ "other_findings": [],
+ "radar_summary": {
+  "agent_evidence": [
+   {
+    "file": "src/chat.ts",
+    "framework": "Vercel AI SDK",
+    "line": 12,
+    "line_content": "const { text } = await generateText({",
+    "matched": "generateText(",
+    "module": "ai",
+    "name": null,
+    "package": "ai",
+    "params": [
+     "{ model: openai(\"gpt-4o\"), tools: { calculator }, maxSteps: 3, prompt, }"
+    ],
+    "tools_bound": [
+     "calculator"
+    ]
+   },
+   {
+    "file": "src/mastra.ts",
+    "framework": "Mastra",
+    "line": 13,
+    "line_content": "export const weatherAgent = new Agent({",
+    "matched": "new Agent(",
+    "module": "@mastra/core/agent",
+    "name": "Weather Agent",
+    "package": "@mastra/core",
+    "params": [
+     "{ name: \"Weather Agent\", instructions: \"Answer weather questions.\", model: openai(\"gpt-4o\"), tools: { weatherTool }, }"
+    ],
+    "tools_bound": [
+     "get-weather"
+    ]
+   }
+  ],
+  "custom_agent_evidence": [],
+  "has_confirmed_llm_tool_calling": false,
+  "has_rag": false,
+  "llm_tool_names": [],
+  "n_agents": 2,
+  "n_confirmed_tool_definitions": 2,
+  "n_custom_agents": 0,
+  "n_mcp_tool_calls": 0,
+  "n_rag_interactions": 0,
+  "n_rag_reads": 0,
+  "n_rag_writes": 0,
+  "n_skills": 0,
+  "n_stores": 0,
+  "n_stores_read": 0,
+  "n_stores_written": 0,
+  "n_tool_bindings": 2,
+  "n_tool_definition_markers": 1,
+  "n_tool_definitions": 2,
+  "n_tool_interactions": 2,
+  "n_tool_invocations": 0,
+  "n_tools": 2,
+  "rag_interaction_evidence": [],
+  "rag_read_frameworks": [],
+  "rag_readers": [],
+  "rag_write_frameworks": [],
+  "rag_writers": [],
+  "shared_across_agents": false,
+  "skill_evidence": [],
+  "store_backends": [],
+  "store_evidence": [],
+  "store_frameworks": [],
+  "tool_definition_evidence": [
+   {
+    "file": "src/mastra.ts",
+    "line": 6,
+    "line_content": "export const weatherTool = createTool({",
+    "matched": "createTool("
+   }
+  ],
+  "tool_definition_sites": [
+   {
+    "file": "src/chat.ts",
+    "framework": "Vercel AI SDK",
+    "line": 5,
+    "line_content": "const calculator = tool({",
+    "matched": "tool(",
+    "module": "ai",
+    "name": "calculator",
+    "package": "ai",
+    "params": [
+     "{ description: \"Add two numbers\", parameters: z.object({ a: z.number(), b: z.number() }), execute: async ({ a, b }) => a + b, }"
+    ]
+   },
+   {
+    "file": "src/mastra.ts",
+    "framework": "Mastra",
+    "line": 6,
+    "line_content": "export const weatherTool = createTool({",
+    "matched": "createTool(",
+    "module": "@mastra/core/tools",
+    "name": "get-weather",
+    "package": "@mastra/core",
+    "params": [
+     "{ id: \"get-weather\", description: \"Get the weather\", inputSchema: z.object({ city: z.string() }), execute: async ({ context }) => ({ forecast: `sunny in ${context.city}` }), }"
+    ]
+   }
+  ],
+  "tool_interaction_evidence": [
+   {
+    "file": "src/chat.ts",
+    "framework": "Vercel AI SDK",
+    "kind": "bind_agent",
+    "line": 12,
+    "line_content": "const { text } = await generateText({",
+    "matched": "generateText(",
+    "module": "ai",
+    "name": null,
+    "package": "ai",
+    "params": [
+     "{ model: openai(\"gpt-4o\"), tools: { calculator }, maxSteps: 3, prompt, }"
+    ],
+    "tools": [
+     "calculator"
+    ]
+   },
+   {
+    "file": "src/mastra.ts",
+    "framework": "Mastra",
+    "kind": "bind_agent",
+    "line": 13,
+    "line_content": "export const weatherAgent = new Agent({",
+    "matched": "new Agent(",
+    "module": "@mastra/core/agent",
+    "name": "Weather Agent",
+    "package": "@mastra/core",
+    "params": [
+     "{ name: \"Weather Agent\", instructions: \"Answer weather questions.\", model: openai(\"gpt-4o\"), tools: { weatherTool }, }"
+    ],
+    "tools": [
+     "get-weather"
+    ]
+   }
+  ],
+  "unsanitized_writes": false
+ },
+ "total_files": 2
+}

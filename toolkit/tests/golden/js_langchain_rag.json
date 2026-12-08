@@ -1,0 +1,291 @@
+{
+ "_detected_frameworks": [
+  "LangChain",
+  "LangGraph"
+ ],
+ "_framework_call_counts": {
+  "LangChain": 6,
+  "LangGraph": 1
+ },
+ "_imported_frameworks": [
+  "LangChain",
+  "LangGraph"
+ ],
+ "files_scanned": 2,
+ "files_with_parse_errors": 0,
+ "other_findings": [
+  {
+   "file": "src/agent.js",
+   "framework": null,
+   "line": 25,
+   "line_content": "export const agent = createReactAgent({ llm, tools: [searchDocs, similar] });",
+   "matched": "agent =",
+   "name": null,
+   "type": "agent_marker"
+  },
+  {
+   "file": "src/agent.js",
+   "framework": "LangGraph",
+   "line": 29,
+   "matched": ".invoke(",
+   "name": "agent",
+   "type": "call"
+  }
+ ],
+ "radar_summary": {
+  "agent_evidence": [
+   {
+    "file": "src/agent.js",
+    "framework": "LangGraph",
+    "line": 25,
+    "line_content": "export const agent = createReactAgent({ llm, tools: [searchDocs, similar] });",
+    "matched": "createReactAgent(",
+    "module": "@langchain/langgraph/prebuilt",
+    "name": "agent",
+    "package": "@langchain/langgraph",
+    "params": [
+     "{ llm, tools: [searchDocs, similar] }"
+    ],
+    "tools_bound": [
+     "search_docs",
+     "similar"
+    ]
+   }
+  ],
+  "custom_agent_evidence": [],
+  "has_confirmed_llm_tool_calling": false,
+  "has_rag": true,
+  "llm_tool_names": [],
+  "n_agents": 1,
+  "n_confirmed_tool_definitions": 2,
+  "n_custom_agents": 0,
+  "n_mcp_tool_calls": 0,
+  "n_rag_interactions": 4,
+  "n_rag_reads": 3,
+  "n_rag_writes": 1,
+  "n_skills": 0,
+  "n_stores": 2,
+  "n_stores_read": 1,
+  "n_stores_written": 1,
+  "n_tool_bindings": 2,
+  "n_tool_definition_markers": 0,
+  "n_tool_definitions": 2,
+  "n_tool_interactions": 3,
+  "n_tool_invocations": 1,
+  "n_tools": 2,
+  "rag_interaction_evidence": [
+   {
+    "file": "src/agent.js",
+    "framework": "LangChain",
+    "kind": "read",
+    "line": 7,
+    "line_content": "const retriever = vectorStore.asRetriever(4);",
+    "matched": ".asRetriever(",
+    "module": "@langchain/community/vectorstores/supabase",
+    "name": "vectorStore",
+    "package": "@langchain/community",
+    "params": [
+     "4"
+    ],
+    "store": "src/store.js:9:28",
+    "unsanitized": null
+   },
+   {
+    "file": "src/agent.js",
+    "framework": "LangChain",
+    "kind": "read",
+    "line": 11,
+    "line_content": "const docs = await retriever.invoke(query);",
+    "matched": ".invoke(",
+    "module": "@langchain/community/vectorstores/supabase",
+    "name": "retriever",
+    "package": "@langchain/community",
+    "params": [
+     "query"
+    ],
+    "store": "src/store.js:9:28",
+    "unsanitized": null
+   },
+   {
+    "file": "src/agent.js",
+    "framework": "LangChain",
+    "kind": "read",
+    "line": 18,
+    "line_content": "async ({ query }) => JSON.stringify(await vectorStore.similaritySearch(query, 2)),",
+    "matched": ".similaritySearch(",
+    "module": "@langchain/community/vectorstores/supabase",
+    "name": "vectorStore",
+    "package": "@langchain/community",
+    "params": [
+     "query",
+     "2"
+    ],
+    "store": "src/store.js:9:28",
+    "unsanitized": null
+   },
+   {
+    "file": "src/store.js",
+    "framework": "LangChain",
+    "kind": "write",
+    "line": 17,
+    "line_content": "await vectorStore.addDocuments(docs);",
+    "matched": ".addDocuments(",
+    "module": "@langchain/community/vectorstores/supabase",
+    "name": "vectorStore",
+    "package": "@langchain/community",
+    "params": [
+     "docs"
+    ],
+    "store": "src/store.js:9:28",
+    "unsanitized": false
+   }
+  ],
+  "rag_read_frameworks": [
+   "LangChain"
+  ],
+  "rag_readers": [],
+  "rag_write_frameworks": [
+   "LangChain"
+  ],
+  "rag_writers": [],
+  "shared_across_agents": false,
+  "skill_evidence": [],
+  "store_backends": [
+   "MemoryVectorStore",
+   "SupabaseVectorStore"
+  ],
+  "store_evidence": [
+   {
+    "agents": [],
+    "backend": "SupabaseVectorStore",
+    "file": "src/store.js",
+    "framework": "LangChain",
+    "id": "src/store.js:9:28",
+    "line": 9,
+    "line_content": "export const vectorStore = new SupabaseVectorStore(embeddings, {",
+    "matched": "new SupabaseVectorStore(",
+    "module": "@langchain/community/vectorstores/supabase",
+    "n_reads": 3,
+    "n_writes": 1,
+    "package": "@langchain/community",
+    "params": [
+     "embeddings",
+     "{ client: supabase, tableName: \"documents\", }"
+    ],
+    "role": "read_write",
+    "variable": "vectorStore"
+   },
+   {
+    "agents": [],
+    "backend": "MemoryVectorStore",
+    "file": "src/store.js",
+    "framework": "LangChain",
+    "id": "src/store.js:14:24",
+    "line": 14,
+    "line_content": "export const scratch = new MemoryVectorStore(embeddings);",
+    "matched": "new MemoryVectorStore(",
+    "module": "langchain/vectorstores/memory",
+    "n_reads": 0,
+    "n_writes": 0,
+    "package": "langchain",
+    "params": [
+     "embeddings"
+    ],
+    "role": "unused",
+    "variable": "scratch"
+   }
+  ],
+  "store_frameworks": [
+   "LangChain"
+  ],
+  "tool_definition_evidence": [],
+  "tool_definition_sites": [
+   {
+    "file": "src/agent.js",
+    "framework": "LangChain",
+    "line": 9,
+    "line_content": "const searchDocs = tool(",
+    "matched": "tool(",
+    "module": "@langchain/core/tools",
+    "name": "search_docs",
+    "package": "@langchain/core",
+    "params": [
+     "async ({ query }) => { const docs = await retriever.invoke(query); return docs.map((d) => d.pageContent).join(\"\\n\"); }",
+     "{ name: \"search_docs\", description: \"Search docs\", schema: z.object({ query: z.string() }) }"
+    ]
+   },
+   {
+    "file": "src/agent.js",
+    "framework": "LangChain",
+    "line": 17,
+    "line_content": "const similar = tool(",
+    "matched": "tool(",
+    "module": "@langchain/core/tools",
+    "name": "similar",
+    "package": "@langchain/core",
+    "params": [
+     "async ({ query }) => JSON.stringify(await vectorStore.similaritySearch(query, 2))",
+     "{ name: \"similar\", description: \"Similarity search\", schema: z.object({ query: z.string() }) }"
+    ]
+   }
+  ],
+  "tool_interaction_evidence": [
+   {
+    "file": "src/agent.js",
+    "framework": "LangGraph",
+    "kind": "bind_agent",
+    "line": 25,
+    "line_content": "export const agent = createReactAgent({ llm, tools: [searchDocs, similar] });",
+    "matched": "createReactAgent(",
+    "module": "@langchain/langgraph/prebuilt",
+    "name": "agent",
+    "package": "@langchain/langgraph",
+    "params": [
+     "{ llm, tools: [searchDocs, similar] }"
+    ],
+    "tools": [
+     "search_docs",
+     "similar"
+    ]
+   },
+   {
+    "file": "src/agent.js",
+    "framework": "LangChain",
+    "kind": "bind_model",
+    "line": 23,
+    "line_content": "const modelWithTools = llm.bindTools([searchDocs, similar]);",
+    "matched": "llm.bindTools(",
+    "module": "@langchain/openai",
+    "name": "llm",
+    "package": "@langchain/openai",
+    "params": [
+     "[searchDocs, similar]"
+    ],
+    "tools": [
+     "search_docs",
+     "similar"
+    ]
+   },
+   {
+    "file": "src/agent.js",
+    "framework": "LangChain",
+    "kind": "invoke",
+    "line": 28,
+    "line_content": "await searchDocs.invoke({ query: \"hello\" });",
+    "matched": ".invoke(",
+    "module": "@langchain/core/tools",
+    "name": "searchDocs",
+    "package": "@langchain/core",
+    "params": [
+     "{ query: \"hello\" }"
+    ],
+    "tools": [
+     "searchDocs"
+    ],
+    "variable": "searchDocs"
+   }
+  ],
+  "unsanitized_writes": false
+ },
+ "total_files": 2
+}

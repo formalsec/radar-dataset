@@ -1,0 +1,159 @@
+{
+ "_detected_frameworks": [
+  "CrewAI",
+  "LangChain"
+ ],
+ "_framework_call_counts": {
+  "CrewAI": 2,
+  "LangChain": 4
+ },
+ "_imported_frameworks": [
+  "CrewAI",
+  "LangChain"
+ ],
+ "files_scanned": 1,
+ "files_with_parse_errors": 0,
+ "other_findings": [],
+ "radar_summary": {
+  "agent_evidence": [
+   {
+    "file": "app.py",
+    "framework": "CrewAI",
+    "line": 9,
+    "line_content": "support = Agent(role=\"support\", goal=\"answer\", backstory=\"helpful\", memory=kb)",
+    "matched": "Agent(",
+    "module": "crewai",
+    "name": "support",
+    "package": "crewai",
+    "params": [
+     "role='support'",
+     "goal='answer'",
+     "backstory='helpful'",
+     "memory=kb"
+    ],
+    "tools_bound": []
+   },
+   {
+    "file": "app.py",
+    "framework": "CrewAI",
+    "line": 10,
+    "line_content": "writer = Agent(role=\"writer\", goal=\"write\", backstory=\"concise\")",
+    "matched": "Agent(",
+    "module": "crewai",
+    "name": "writer",
+    "package": "crewai",
+    "params": [
+     "role='writer'",
+     "goal='write'",
+     "backstory='concise'"
+    ],
+    "tools_bound": []
+   }
+  ],
+  "custom_agent_evidence": [],
+  "has_confirmed_llm_tool_calling": false,
+  "has_rag": true,
+  "llm_tool_names": [],
+  "n_agents": 2,
+  "n_confirmed_tool_definitions": 0,
+  "n_custom_agents": 0,
+  "n_mcp_tool_calls": 0,
+  "n_rag_interactions": 1,
+  "n_rag_reads": 1,
+  "n_rag_writes": 0,
+  "n_skills": 0,
+  "n_stores": 2,
+  "n_stores_read": 1,
+  "n_stores_written": 0,
+  "n_tool_bindings": 0,
+  "n_tool_definition_markers": 0,
+  "n_tool_definitions": 0,
+  "n_tool_interactions": 0,
+  "n_tool_invocations": 0,
+  "n_tools": 0,
+  "rag_interaction_evidence": [
+   {
+    "file": "app.py",
+    "framework": "LangChain",
+    "kind": "read",
+    "line": 12,
+    "line_content": "docs = kb.similarity_search(\"refund\", k=2)",
+    "matched": ".similarity_search(",
+    "module": "langchain_community.vectorstores",
+    "name": "kb",
+    "package": "langchain_community",
+    "params": [
+     "'refund'",
+     "k=2"
+    ],
+    "store": "app.py:6:6",
+    "unsanitized": null
+   }
+  ],
+  "rag_read_frameworks": [
+   "LangChain"
+  ],
+  "rag_readers": [
+   "support"
+  ],
+  "rag_write_frameworks": [],
+  "rag_writers": [],
+  "shared_across_agents": false,
+  "skill_evidence": [],
+  "store_backends": [
+   "FAISS"
+  ],
+  "store_evidence": [
+   {
+    "agents": [
+     "support"
+    ],
+    "backend": "FAISS",
+    "file": "app.py",
+    "framework": "LangChain",
+    "id": "app.py:6:6",
+    "line": 6,
+    "line_content": "kb = FAISS.from_texts([\"policy one\", \"policy two\"], OpenAIEmbeddings())",
+    "matched": "FAISS.from_texts(",
+    "module": "langchain_community.vectorstores",
+    "n_reads": 1,
+    "n_writes": 0,
+    "package": "langchain_community",
+    "params": [
+     "['policy one', 'policy two']",
+     "OpenAIEmbeddings()"
+    ],
+    "role": "read_only",
+    "variable": "kb"
+   },
+   {
+    "agents": [],
+    "backend": "FAISS",
+    "file": "app.py",
+    "framework": "LangChain",
+    "id": "app.py:7:10",
+    "line": 7,
+    "line_content": "unused = FAISS.from_texts([\"never read\"], OpenAIEmbeddings())",
+    "matched": "FAISS.from_texts(",
+    "module": "langchain_community.vectorstores",
+    "n_reads": 0,
+    "n_writes": 0,
+    "package": "langchain_community",
+    "params": [
+     "['never read']",
+     "OpenAIEmbeddings()"
+    ],
+    "role": "unused",
+    "variable": "unused"
+   }
+  ],
+  "store_frameworks": [
+   "LangChain"
+  ],
+  "tool_definition_evidence": [],
+  "tool_definition_sites": [],
+  "tool_interaction_evidence": [],
+  "unsanitized_writes": false
+ },
+ "total_files": 1
+}

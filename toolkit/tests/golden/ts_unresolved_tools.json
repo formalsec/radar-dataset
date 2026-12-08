@@ -1,0 +1,179 @@
+{
+ "_detected_frameworks": [
+  "Mastra"
+ ],
+ "_framework_call_counts": {
+  "Mastra": 4,
+  "Vercel AI SDK": 3
+ },
+ "_imported_frameworks": [
+  "Mastra",
+  "Vercel AI SDK"
+ ],
+ "files_scanned": 2,
+ "files_with_parse_errors": 0,
+ "other_findings": [],
+ "radar_summary": {
+  "agent_evidence": [
+   {
+    "file": "src/agents.ts",
+    "framework": "Mastra",
+    "line": 14,
+    "line_content": "return new Agent({ name: \"param\", instructions: \"x\", model: openai(\"gpt-4o\"), tools });",
+    "matched": "new Agent(",
+    "module": "@mastra/core/agent",
+    "name": "param",
+    "package": "@mastra/core",
+    "params": [
+     "{ name: \"param\", instructions: \"x\", model: openai(\"gpt-4o\"), tools }"
+    ],
+    "tools_bound": [
+     "...tools"
+    ]
+   },
+   {
+    "file": "src/agents.ts",
+    "framework": "Mastra",
+    "line": 20,
+    "line_content": "return new Agent({ name: \"mcp\", instructions: \"x\", model: openai(\"gpt-4o\"),",
+    "matched": "new Agent(",
+    "module": "@mastra/core/agent",
+    "name": "mcp",
+    "package": "@mastra/core",
+    "params": [
+     "{ name: \"mcp\", instructions: \"x\", model: openai(\"gpt-4o\"), tools: { ...mcpTools, clockTool } }"
+    ],
+    "tools_bound": [
+     "...mcpTools",
+     "clock"
+    ]
+   },
+   {
+    "file": "src/agents.ts",
+    "framework": "Mastra",
+    "line": 25,
+    "line_content": "export const searchAgent = new Agent({ name: \"search\", instructions: \"x\", model: openai(\"gpt-4o\"),",
+    "matched": "new Agent(",
+    "module": "@mastra/core/agent",
+    "name": "search",
+    "package": "@mastra/core",
+    "params": [
+     "{ name: \"search\", instructions: \"x\", model: openai(\"gpt-4o\"), tools: { searchTool } }"
+    ],
+    "tools_bound": [
+     "searchTool"
+    ]
+   }
+  ],
+  "custom_agent_evidence": [],
+  "has_confirmed_llm_tool_calling": false,
+  "has_rag": false,
+  "llm_tool_names": [],
+  "n_agents": 3,
+  "n_confirmed_tool_definitions": 1,
+  "n_custom_agents": 0,
+  "n_mcp_tool_calls": 0,
+  "n_rag_interactions": 0,
+  "n_rag_reads": 0,
+  "n_rag_writes": 0,
+  "n_skills": 0,
+  "n_stores": 0,
+  "n_stores_read": 0,
+  "n_stores_written": 0,
+  "n_tool_bindings": 3,
+  "n_tool_definition_markers": 1,
+  "n_tool_definitions": 1,
+  "n_tool_interactions": 3,
+  "n_tool_invocations": 0,
+  "n_tools": 2,
+  "rag_interaction_evidence": [],
+  "rag_read_frameworks": [],
+  "rag_readers": [],
+  "rag_write_frameworks": [],
+  "rag_writers": [],
+  "shared_across_agents": false,
+  "skill_evidence": [],
+  "store_backends": [],
+  "store_evidence": [],
+  "store_frameworks": [],
+  "tool_definition_evidence": [
+   {
+    "file": "src/agents.ts",
+    "line": 9,
+    "line_content": "const clockTool = createTool({ id: \"clock\", description: \"Current time\", execute: async () => new Date() });",
+    "matched": "createTool("
+   }
+  ],
+  "tool_definition_sites": [
+   {
+    "file": "src/agents.ts",
+    "framework": "Mastra",
+    "line": 9,
+    "line_content": "const clockTool = createTool({ id: \"clock\", description: \"Current time\", execute: async () => new Date() });",
+    "matched": "createTool(",
+    "module": "@mastra/core/tools",
+    "name": "clock",
+    "package": "@mastra/core",
+    "params": [
+     "{ id: \"clock\", description: \"Current time\", execute: async () => new Date() }"
+    ]
+   }
+  ],
+  "tool_interaction_evidence": [
+   {
+    "file": "src/agents.ts",
+    "framework": "Mastra",
+    "kind": "bind_agent",
+    "line": 14,
+    "line_content": "return new Agent({ name: \"param\", instructions: \"x\", model: openai(\"gpt-4o\"), tools });",
+    "matched": "new Agent(",
+    "module": "@mastra/core/agent",
+    "name": "param",
+    "package": "@mastra/core",
+    "params": [
+     "{ name: \"param\", instructions: \"x\", model: openai(\"gpt-4o\"), tools }"
+    ],
+    "tools": [
+     "...tools"
+    ]
+   },
+   {
+    "file": "src/agents.ts",
+    "framework": "Mastra",
+    "kind": "bind_agent",
+    "line": 20,
+    "line_content": "return new Agent({ name: \"mcp\", instructions: \"x\", model: openai(\"gpt-4o\"),",
+    "matched": "new Agent(",
+    "module": "@mastra/core/agent",
+    "name": "mcp",
+    "package": "@mastra/core",
+    "params": [
+     "{ name: \"mcp\", instructions: \"x\", model: openai(\"gpt-4o\"), tools: { ...mcpTools, clockTool } }"
+    ],
+    "tools": [
+     "...mcpTools",
+     "clock"
+    ]
+   },
+   {
+    "file": "src/agents.ts",
+    "framework": "Mastra",
+    "kind": "bind_agent",
+    "line": 25,
+    "line_content": "export const searchAgent = new Agent({ name: \"search\", instructions: \"x\", model: openai(\"gpt-4o\"),",
+    "matched": "new Agent(",
+    "module": "@mastra/core/agent",
+    "name": "search",
+    "package": "@mastra/core",
+    "params": [
+     "{ name: \"search\", instructions: \"x\", model: openai(\"gpt-4o\"), tools: { searchTool } }"
+    ],
+    "tools": [
+     "searchTool"
+    ]
+   }
+  ],
+  "unsanitized_writes": false
+ },
+ "total_files": 2
+}

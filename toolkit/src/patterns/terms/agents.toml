@@ -1,0 +1,42 @@
+# Agent detection terms. The agent-creation CALL patterns are in
+# ../agent_creation.md; these are the extra lists the code uses around them.
+
+# Keyword arguments that give an agent its display name
+# (`Agent(name="researcher")`, `Agent(role="analyst")`). Both languages.
+name_kwargs = ["name", "role", "id", "agent_id"]
+
+[python]
+# Modules whose own `.compile(` has nothing to do with an agent graph
+# (re.compile, py_compile.compile, ...) but match the generic "Graph Compile"
+# pattern's bare `.compile(`.
+# TODO: extend as real repos surface more such collisions.
+non_agent_compile_modules = ["re", "regex", "py_compile", "_re"]
+# The Claude Agent SDK's packages. Its `query()` is a very common name, so the
+# import is dropped when the name is redefined anywhere in the file.
+claude_sdk_packages = ["claude_agent_sdk", "claude_code_sdk"]
+
+[javascript]
+# HTTP libraries whose `new Agent(...)` is a connection pool, not an LLM agent.
+http_agent_modules = ["undici", "http", "https", "node:http", "node:https"]
+# Options that mark an otherwise-unresolved `new Agent({...})` as an LLM agent.
+custom_agent_keys = [
+    "model", "modelId", "tools", "systemPrompt", "system", "instructions",
+    "messages", "provider", "providerId", "apiKey",
+]
+# HTTP-agent options: an unresolved `new Agent({...})` with these is an HTTP
+# agent. Known HTTP imports are excluded independently of their options.
+undici_agent_option_keys = [
+    "headersTimeout", "bodyTimeout", "connect", "pipelining",
+    "keepAliveTimeout", "keepAliveMaxTimeout", "connections", "factory",
+    "maxHeaderSize", "maxResponseSize",
+]
+# LangGraph builder methods; `.compile()` on a variable that used them is a graph.
+graph_builder_methods = ["addNode", "addEdge", "addConditionalEdges"]
+
+# Plain function exports that create/run an agent, per framework.
+[javascript.agent_exports]
+"Claude Agent SDK" = ["query"]
+Pi = [
+    "createAgentSession", "createAgentSessionFromServices", "createAgentSessionRuntime",
+    "agentLoop", "agentLoopContinue", "runAgentLoop", "runAgentLoopContinue",
+]

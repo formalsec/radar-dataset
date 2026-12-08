@@ -1,0 +1,73 @@
+# RAG detection terms. The store-creation / write / read CALL patterns are in
+# ../rag_creation.md, ../rag_writes.md and ../rag_reads.md; these are the
+# extra lists the code uses around them. Both languages unless noted.
+
+# Keyword arguments that link a known store to the agent being constructed
+# (`Agent(memory=kb)`, `new Agent({ retriever })`). Not exhaustive: the
+# conventions seen across LangChain/CrewAI/AutoGen/LlamaIndex constructors.
+# TODO: extend from real examples.
+store_link_kwargs = ["memory", "vector_store", "vectorstore", "vectorStore", "retriever", "knowledge", "store"]
+
+# Accessors that return a handle ON the same store rather than a new object:
+# `collection = client.get_or_create_collection("docs")`, `index = pc.Index("docs")`.
+# The variable they are assigned to inherits the store, so `collection.add(...)`
+# is traced back to `client`. An explicit allow-list, NOT "any method on a
+# store": `results = collection.query(q)` must not turn `results` into a store.
+store_handle_methods = [
+    "get_or_create_collection", "get_collection", "create_collection",
+    "getOrCreateCollection", "getCollection", "createCollection",
+    "Index", "index", "namespace", "collection",
+    "as_retriever", "asRetriever", "as_query_engine", "asQueryEngine",
+]
+
+# Accessors that turn a store into a retriever / query engine. An
+# `.invoke(`/`.ainvoke(` on what they return (LangChain's LCEL retriever API)
+# is a RAG read -- `.invoke(` alone is too generic to be a read pattern.
+retriever_methods = ["as_retriever", "asRetriever", "as_query_engine", "asQueryEngine"]
+retriever_invoke_methods = ["invoke", "ainvoke"]
+
+# One-hop write taint: a write whose first argument comes from something
+# matching these is "tainted". Keyword-based, NOT real taint tracking.
+taint_source_markers = [
+    "request", "response", ".text", ".content", "http", "fetch",
+    "tool_output", "tool_result", "retrieved", "retrieval",
+    "user_input", "external", "web_content",
+]
+# A tainted write with one of these in the 5 lines before it (code only,
+# comments are ignored) is not "unsanitized".
+sanitizer_keywords = ["validate", "sanitize", "clean", "escape", "schema", "pydantic"]
+
+# Vector stores reached through an orchestration framework's integration layer
+# instead of the database's own SDK: `Chroma(...)` / `FAISS.from_documents(...)`
+# from langchain_community.vectorstores, `new MemoryVectorStore()` from
+# langchain/vectorstores/memory, `ChromaVectorStore(...)` from
+# llama_index.vector_stores.chroma. Recognised by the module the class is
+# imported from; framework = LangChain/LlamaIndex, backend = the class.
+integration_module_regex = '(?:^|[./])vectorstores?(?:[./]|$)|(?:^|[./])vector_stores(?:[./]|$)'
+integration_package_regex = '^langchain[_-](?:chroma|pinecone|qdrant|milvus|postgres|weaviate|elasticsearch|mongodb|redis|astradb)|^@langchain/(?:pinecone|qdrant|weaviate|mongodb|redis|mongo|exa|cloudflare)'
+# A class from such a module is a store if its name ends with one of these...
+store_class_suffixes = ["VectorStore", "VectorSearch", "Store", "Chroma", "Qdrant", "Milvus",
+                        "PGVector", "FAISS", "Weaviate", "Pinecone"]
+# ...and it is created directly or through one of these classmethods.
+store_classmethods = [
+    "from_documents", "from_texts", "from_existing_index", "from_embeddings", "load_local",
+    "afrom_documents", "afrom_texts", "from_params",
+    "fromDocuments", "fromTexts", "fromExistingIndex", "fromExistingCollection", "load",
+]
+
+# Weaviate's handle accessor is `client.collections.get("Docs")` -- a plain
+# `.get(` everywhere else, so it only counts under `.collections`.
+[store_handle_namespace_methods]
+collections = ["get", "create", "use"]
+
+[javascript]
+# Added to the shared lists above for JS/TS. Markers are compared with
+# underscores removed, so `toolResult` matches "tool_result".
+extra_taint_source_markers = ["req.body", "req.query", "req.params"]
+extra_sanitizer_keywords = ["zod", "safeparse", "dompurify"]
+
+# Validation calls too generic to be keywords, so they only count in a file
+# that imports the package: zod's `Schema.parse(x)` (but not `JSON.parse(x)`).
+# Regexes, matched against the lowercased lines before the write.
+[javascript.validator_imports]
+zod = ['(?<!json)\.parse(?:async)?\(']
