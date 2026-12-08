@@ -11,6 +11,7 @@ expected number below can be checked by reading the records.
 
 import contextlib
 import csv
+import gzip
 import io
 import json
 import sys
@@ -176,6 +177,13 @@ class CommandLineTest(unittest.TestCase):
             with open(out["elements.csv"], newline="") as f:
                 self.assertEqual(len(list(csv.DictReader(f))), 8)
             self.assertIn("tool_bind_agent", json.loads(out["api.json"].read_text()))
+
+    def test_reads_a_gzipped_scan(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            scan = Path(tmp) / "scan.json.gz"
+            with gzip.open(scan, "wt", encoding="utf-8") as f:
+                json.dump(RECORDS, f)
+            self.assertEqual(aggregate.repair_and_load(str(scan)), RECORDS)
 
 
 if __name__ == "__main__":

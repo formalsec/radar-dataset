@@ -8,13 +8,15 @@ palette, #1A1A1A / #6B6B6B ink. Run inside nix-shell (needs matplotlib).
     python -m toolkit.analysis.make_figures <scan.json> <out_dir>
 """
 import collections
-import json
+import os
 import sys
 
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 from matplotlib.ticker import PercentFormatter
+
+from toolkit.src.incremental_json import repair_and_load
 
 INK = "#1A1A1A"        # primary text
 MUTED = "#6B6B6B"      # secondary text
@@ -33,7 +35,7 @@ plt.rcParams.update({
 
 
 def load(path):
-    recs = json.load(open(path))
+    recs = repair_and_load(path)  # also reads a .gz scan
     return [r for r in recs if r.get("status") == "scanned" and r.get("radar_summary")]
 
 
@@ -95,6 +97,7 @@ def top_counter(counter, n=12, other_label="Other"):
 
 def main():
     scan, out_dir = sys.argv[1], sys.argv[2]
+    os.makedirs(out_dir, exist_ok=True)
     rows = load(scan)
     N = len(rows)
     rs = [r["radar_summary"] for r in rows]

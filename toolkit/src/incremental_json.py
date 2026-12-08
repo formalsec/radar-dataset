@@ -16,6 +16,7 @@ array with json.JSONDecoder.raw_decode, so only FULLY complete
 top-level records ever count -- any partial tail is correctly dropped.
 """
 
+import gzip
 import json
 
 
@@ -132,9 +133,11 @@ def repair_and_load(path):
     Best-effort load of a possibly-truncated incremental JSON array
     file: returns every fully complete top-level record as a list
     (dropping a partial trailing record if the file was cut off
-    mid-write), or [] if nothing usable is found.
+    mid-write), or [] if nothing usable is found. A path ending in .gz
+    is read gzip-compressed (the committed scans are stored that way).
     """
-    with open(path, encoding="utf-8") as f:
+    opener = gzip.open if str(path).endswith(".gz") else open
+    with opener(path, "rt", encoding="utf-8") as f:
         text = f.read()
     try:
         return json.loads(text)
