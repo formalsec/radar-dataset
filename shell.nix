@@ -5,7 +5,7 @@ let
     requests # crawler + toolkit GitHub access
     openai # crawler/src/gpt.py
     yaspin # crawler/src/gpt.py spinner
-    matplotlib # crawler/src/venn_packages,py
+    matplotlib # crawler/src/venn_packages.py
     matplotlib-venn
     tree-sitter # JS/TS AST parsing in toolkit/src/js_ast.py
     tree-sitter-javascript

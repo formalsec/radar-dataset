@@ -1,0 +1,262 @@
+{
+ "_detected_frameworks": [
+  "Chroma",
+  "CrewAI"
+ ],
+ "_framework_call_counts": {
+  "Chroma": 1,
+  "CrewAI": 6
+ },
+ "_imported_frameworks": [
+  "Chroma",
+  "CrewAI"
+ ],
+ "files_scanned": 1,
+ "files_with_parse_errors": 0,
+ "other_findings": [
+  {
+   "file": "crew.py",
+   "framework": null,
+   "line": 26,
+   "line_content": "agents=[researcher, writer],",
+   "matched": "agents=",
+   "name": null,
+   "type": "agent_marker"
+  },
+  {
+   "file": "crew.py",
+   "framework": null,
+   "line": 27,
+   "line_content": "tasks=[Task(description=\"research\", agent=researcher, expected_output=\"facts\")],",
+   "matched": "agent=",
+   "name": null,
+   "type": "agent_marker"
+  }
+ ],
+ "radar_summary": {
+  "agent_evidence": [
+   {
+    "file": "crew.py",
+    "framework": "CrewAI",
+    "line": 22,
+    "line_content": "researcher = Agent(role=\"Researcher\", goal=\"Find facts\", backstory=\"...\", tools=[find_notes])",
+    "matched": "Agent(",
+    "module": "crewai",
+    "name": "Researcher",
+    "package": "crewai",
+    "params": [
+     "role='Researcher'",
+     "goal='Find facts'",
+     "backstory='...'",
+     "tools=[find_notes]"
+    ],
+    "tools_bound": [
+     "find_notes"
+    ]
+   },
+   {
+    "file": "crew.py",
+    "framework": "CrewAI",
+    "line": 23,
+    "line_content": "writer = Agent(role=\"Writer\", goal=\"Write notes\", backstory=\"...\", tools=[save_note])",
+    "matched": "Agent(",
+    "module": "crewai",
+    "name": "Writer",
+    "package": "crewai",
+    "params": [
+     "role='Writer'",
+     "goal='Write notes'",
+     "backstory='...'",
+     "tools=[save_note]"
+    ],
+    "tools_bound": [
+     "save_note"
+    ]
+   }
+  ],
+  "custom_agent_evidence": [],
+  "has_confirmed_llm_tool_calling": false,
+  "has_rag": true,
+  "llm_tool_names": [],
+  "n_agents": 2,
+  "n_confirmed_tool_definitions": 2,
+  "n_custom_agents": 0,
+  "n_distinct_skills": 0,
+  "n_mcp_tool_calls": 0,
+  "n_rag_interactions": 2,
+  "n_rag_reads": 1,
+  "n_rag_writes": 1,
+  "n_skills": 0,
+  "n_skills_coding_assistant": 0,
+  "n_skills_docs": 0,
+  "n_skills_project": 0,
+  "n_stores": 1,
+  "n_stores_read": 1,
+  "n_stores_written": 1,
+  "n_tool_bindings": 2,
+  "n_tool_definition_markers": 2,
+  "n_tool_definitions": 2,
+  "n_tool_interactions": 2,
+  "n_tool_invocations": 0,
+  "n_tools": 2,
+  "rag_interaction_evidence": [
+   {
+    "file": "crew.py",
+    "framework": "Chroma",
+    "kind": "write",
+    "line": 12,
+    "line_content": "collection.add(documents=[text], ids=[str(hash(text))])",
+    "matched": ".add(",
+    "module": "chromadb",
+    "name": "collection",
+    "package": "chromadb",
+    "params": [
+     "documents=[text]",
+     "ids=[str(hash(text))]"
+    ],
+    "store": "crew.py:5:10",
+    "unsanitized": false
+   },
+   {
+    "file": "crew.py",
+    "framework": "Chroma",
+    "kind": "read",
+    "line": 19,
+    "line_content": "return str(collection.query(query_texts=[query], n_results=3))",
+    "matched": ".query(",
+    "module": "chromadb",
+    "name": "collection",
+    "package": "chromadb",
+    "params": [
+     "query_texts=[query]",
+     "n_results=3"
+    ],
+    "store": "crew.py:5:10",
+    "unsanitized": null
+   }
+  ],
+  "rag_read_frameworks": [
+   "Chroma"
+  ],
+  "rag_readers": [],
+  "rag_write_frameworks": [
+   "Chroma"
+  ],
+  "rag_writers": [],
+  "shared_across_agents": false,
+  "skill_evidence": [],
+  "store_backends": [
+   "Chroma"
+  ],
+  "store_evidence": [
+   {
+    "agents": [],
+    "backend": "Chroma",
+    "file": "crew.py",
+    "framework": "Chroma",
+    "id": "crew.py:5:10",
+    "line": 5,
+    "line_content": "client = chromadb.PersistentClient(path=\"./chroma\")",
+    "matched": "chromadb.PersistentClient(",
+    "module": "chromadb",
+    "n_reads": 1,
+    "n_writes": 1,
+    "package": "chromadb",
+    "params": [
+     "path='./chroma'"
+    ],
+    "role": "read_write",
+    "variable": "client"
+   }
+  ],
+  "store_frameworks": [
+   "Chroma"
+  ],
+  "tool_definition_evidence": [
+   {
+    "file": "crew.py",
+    "line": 9,
+    "line_content": "@tool(\"Save note\")",
+    "matched": "@tool"
+   },
+   {
+    "file": "crew.py",
+    "line": 16,
+    "line_content": "@tool(\"Find notes\")",
+    "matched": "@tool"
+   }
+  ],
+  "tool_definition_sites": [
+   {
+    "file": "crew.py",
+    "framework": "CrewAI",
+    "line": 9,
+    "line_content": "@tool(\"Save note\")",
+    "matched": "@tool",
+    "module": "crewai.tools",
+    "name": "save_note",
+    "package": "crewai",
+    "params": [
+     "text: str"
+    ]
+   },
+   {
+    "file": "crew.py",
+    "framework": "CrewAI",
+    "line": 16,
+    "line_content": "@tool(\"Find notes\")",
+    "matched": "@tool",
+    "module": "crewai.tools",
+    "name": "find_notes",
+    "package": "crewai",
+    "params": [
+     "query: str"
+    ]
+   }
+  ],
+  "tool_interaction_evidence": [
+   {
+    "file": "crew.py",
+    "framework": "CrewAI",
+    "kind": "bind_agent",
+    "line": 22,
+    "line_content": "researcher = Agent(role=\"Researcher\", goal=\"Find facts\", backstory=\"...\", tools=[find_notes])",
+    "matched": "Agent(",
+    "module": "crewai",
+    "name": "Researcher",
+    "package": "crewai",
+    "params": [
+     "role='Researcher'",
+     "goal='Find facts'",
+     "backstory='...'",
+     "tools=[find_notes]"
+    ],
+    "tools": [
+     "find_notes"
+    ]
+   },
+   {
+    "file": "crew.py",
+    "framework": "CrewAI",
+    "kind": "bind_agent",
+    "line": 23,
+    "line_content": "writer = Agent(role=\"Writer\", goal=\"Write notes\", backstory=\"...\", tools=[save_note])",
+    "matched": "Agent(",
+    "module": "crewai",
+    "name": "Writer",
+    "package": "crewai",
+    "params": [
+     "role='Writer'",
+     "goal='Write notes'",
+     "backstory='...'",
+     "tools=[save_note]"
+    ],
+    "tools": [
+     "save_note"
+    ]
+   }
+  ],
+  "unsanitized_writes": false
+ },
+ "total_files": 1
+}

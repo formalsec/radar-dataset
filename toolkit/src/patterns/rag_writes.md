@@ -28,7 +28,7 @@ category, previously missing).
 | **LangChain** | `.add_documents(` |
 | **LlamaIndex** | `.persist()`<br>`.insert(` |
 | **Mem0** | `.add(`<br>`.store_conversation(` |
-| **Agno** | `Knowledge()`<br>`knowledge.add_documents(` |
+| **Agno** | `Knowledge()`<br>`knowledge.add_documents(`<br>`.add_content(`<br>`.add_contents(`<br>`.load(` *(on a knowledge base wrapping a known store: loading it embeds the documents)* |
 | **Haystack** | `.add_documents(`<br>`.run(` |
 
 ---

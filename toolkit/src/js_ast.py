@@ -3,9 +3,9 @@ js_ast.py -- tree-sitter parsing and import resolution for JS/TS.
 
 This is only the language layer: parse a file, say which local names were
 imported from which package, and which framework a package belongs to.
-Attribution (which call is an agent, which framework it is) lives next to
-its Python counterpart in pattern_detector._reduce_javascript_ast, so both
-languages share _match_constructor_text and the pattern registry.
+Attribution (which call is an agent, which framework it is) lives in
+detector/javascript/ (agents.py, rag.py, tools.py), mirroring detector/python/,
+so both languages share match_constructor_text and the pattern registry.
 
 Why tree-sitter: it parses JS, TS and TSX from Python with no Node
 subprocess, and it never fails outright -- a syntax error becomes an ERROR
@@ -22,8 +22,13 @@ try:
     import tree_sitter_typescript
     from tree_sitter import Language, Parser
     AVAILABLE = True
-except ImportError:  # pragma: no cover - exercised only outside the nix shell
+    IMPORT_ERROR = None
+except ImportError as exc:  # pragma: no cover - exercised only outside the nix shell
+    # Not fatal here so Python-only callers still work, but scan_api refuses
+    # to start without it (see require_js_parser): with AVAILABLE False every
+    # .js/.ts/.tsx file parses to nothing and is skipped without any error.
     AVAILABLE = False
+    IMPORT_ERROR = str(exc)
 
 
 # .ts and .tsx need different grammars: parsing `<T>value` casts with the tsx

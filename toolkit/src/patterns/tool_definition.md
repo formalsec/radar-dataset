@@ -18,7 +18,8 @@ and MCP request handlers are not individual tool definitions.
 | **Agno** | `@tool` |
 | **Pydantic AI** | `@agent.tool`<br>`@agent.tool_plain` |
 | **Google ADK** | `FunctionTool(`<br>`from google.adk.tools import FunctionTool` |
-| **LlamaIndex** | `FunctionTool.from_defaults(`<br>`QueryEngineTool(`<br>`from llama_index.core.tools import FunctionTool` |
+| **LlamaIndex** | `FunctionTool.from_defaults(`<br>`QueryEngineTool(`<br>`QueryEngineTool.from_defaults(`<br>`from llama_index.core.tools import FunctionTool` |
+| **AutoGen** | `register_function(`<br>`.register_for_llm`<br>`FunctionTool(`<br>`from autogen_core.tools import FunctionTool` *(the 0.2 API registers a plain function on an agent; the tool is its first argument, or the decorated function)* |
 | **Smolagents** | `@tool`<br>`from smolagents import tool` |
 | **MCP SDK** | `@mcp.tool`<br>`from mcp.server.fastmcp import FastMCP` |
 | **Browser-use** | `@controller.action`<br>`from browser_use import Controller` |
@@ -77,7 +78,22 @@ from browser_use import Controller
 
 ## Confirmed JS/TS Detection
 
-Three shapes, implemented in `pattern_detector.py`, are confirmed the same way
+Tool factories confirmed by the import the callee comes from (implemented as
+`_JS_TOOL_FACTORIES` in `detector/javascript/tools.py`, not as table rows, because a
+bare `tool(` is only safe to count once its import is known):
+
+- Vercel AI SDK: `tool(`, `dynamicTool(` from `ai`
+- LangChain.js: `tool(`, `new DynamicStructuredTool(`, `new DynamicTool(` from `@langchain/core/tools`
+- Mastra: `createTool(` from `@mastra/core`
+- OpenAI Agents SDK (JS): `tool(` from `@openai/agents`
+- CopilotKit: `useCopilotAction(`, `useFrontendTool(`
+- Google ADK (JS): `new FunctionTool(` from `@google/adk`
+- LlamaIndex.TS: `tool(` from `llamaindex`
+- Claude Agent SDK: `tool(` from `@anthropic-ai/claude-agent-sdk`
+
+The three shapes below are detected in addition:
+
+Three shapes, implemented in `detector/javascript/tool_registries.py`, are confirmed the same way
 Python's decorators/constructors are (they feed `n_tools`, not just the
 unconfirmed marker tier). All three require an actual usage context, not object
 shape alone -- see `WORLDMONITOR_TOOL_DETECTION.md` for the finding that

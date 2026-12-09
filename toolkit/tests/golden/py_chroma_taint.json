@@ -1,0 +1,171 @@
+{
+ "_detected_frameworks": [
+  "Chroma"
+ ],
+ "_framework_call_counts": {
+  "Chroma": 1
+ },
+ "_imported_frameworks": [
+  "Chroma"
+ ],
+ "files_scanned": 1,
+ "files_with_parse_errors": 0,
+ "other_findings": [],
+ "radar_summary": {
+  "agent_evidence": [],
+  "custom_agent_evidence": [],
+  "has_confirmed_llm_tool_calling": false,
+  "has_rag": true,
+  "llm_tool_names": [],
+  "n_agents": 0,
+  "n_confirmed_tool_definitions": 0,
+  "n_custom_agents": 0,
+  "n_distinct_skills": 0,
+  "n_mcp_tool_calls": 0,
+  "n_rag_interactions": 5,
+  "n_rag_reads": 1,
+  "n_rag_writes": 4,
+  "n_skills": 0,
+  "n_skills_coding_assistant": 0,
+  "n_skills_docs": 0,
+  "n_skills_project": 0,
+  "n_stores": 1,
+  "n_stores_read": 1,
+  "n_stores_written": 1,
+  "n_tool_bindings": 0,
+  "n_tool_definition_markers": 0,
+  "n_tool_definitions": 0,
+  "n_tool_interactions": 0,
+  "n_tool_invocations": 0,
+  "n_tools": 0,
+  "rag_interaction_evidence": [
+   {
+    "file": "ingest.py",
+    "framework": "Chroma",
+    "kind": "write",
+    "line": 13,
+    "line_content": "collection.add(documents=[page.text], ids=[url])",
+    "matched": ".add(",
+    "module": "chromadb",
+    "name": "collection",
+    "package": "chromadb",
+    "params": [
+     "documents=[page.text]",
+     "ids=[url]"
+    ],
+    "store": "ingest.py:5:10",
+    "unsanitized": true
+   },
+   {
+    "file": "ingest.py",
+    "framework": "Chroma",
+    "kind": "write",
+    "line": 20,
+    "line_content": "collection.add(documents=[text], ids=[url])",
+    "matched": ".add(",
+    "module": "chromadb",
+    "name": "collection",
+    "package": "chromadb",
+    "params": [
+     "documents=[text]",
+     "ids=[url]"
+    ],
+    "store": "ingest.py:5:10",
+    "unsanitized": false
+   },
+   {
+    "file": "ingest.py",
+    "framework": "Chroma",
+    "kind": "write",
+    "line": 26,
+    "line_content": "collection.add(documents=[page.text], ids=[url])",
+    "matched": ".add(",
+    "module": "chromadb",
+    "name": "collection",
+    "package": "chromadb",
+    "params": [
+     "documents=[page.text]",
+     "ids=[url]"
+    ],
+    "store": "ingest.py:5:10",
+    "unsanitized": true
+   },
+   {
+    "file": "ingest.py",
+    "framework": "Chroma",
+    "kind": "write",
+    "line": 30,
+    "line_content": "collection.add(documents=[\"hello world\"], ids=[\"a\"])",
+    "matched": ".add(",
+    "module": "chromadb",
+    "name": "collection",
+    "package": "chromadb",
+    "params": [
+     "documents=['hello world']",
+     "ids=['a']"
+    ],
+    "store": "ingest.py:5:10",
+    "unsanitized": false
+   },
+   {
+    "file": "ingest.py",
+    "framework": "Chroma",
+    "kind": "read",
+    "line": 34,
+    "line_content": "results = collection.query(query_texts=[question], n_results=3)",
+    "matched": ".query(",
+    "module": "chromadb",
+    "name": "collection",
+    "package": "chromadb",
+    "params": [
+     "query_texts=[question]",
+     "n_results=3"
+    ],
+    "store": "ingest.py:5:10",
+    "unsanitized": null
+   }
+  ],
+  "rag_read_frameworks": [
+   "Chroma"
+  ],
+  "rag_readers": [],
+  "rag_write_frameworks": [
+   "Chroma"
+  ],
+  "rag_writers": [],
+  "shared_across_agents": false,
+  "skill_evidence": [],
+  "store_backends": [
+   "Chroma"
+  ],
+  "store_evidence": [
+   {
+    "agents": [],
+    "backend": "Chroma",
+    "file": "ingest.py",
+    "framework": "Chroma",
+    "id": "ingest.py:5:10",
+    "line": 5,
+    "line_content": "client = chromadb.PersistentClient(path=\"./db\")",
+    "matched": "chromadb.PersistentClient(",
+    "module": "chromadb",
+    "n_reads": 1,
+    "n_writes": 4,
+    "package": "chromadb",
+    "params": [
+     "path='./db'"
+    ],
+    "role": "read_write",
+    "variable": "client"
+   }
+  ],
+  "store_frameworks": [
+   "Chroma"
+  ],
+  "tool_definition_evidence": [],
+  "tool_definition_sites": [],
+  "tool_interaction_evidence": [],
+  "unsanitized_writes": true
+ },
+ "total_files": 1
+}

@@ -1,0 +1,48 @@
+# Agent detection terms. The agent-creation CALL patterns are in
+# ../agent_creation.md; these are the extra lists the code uses around them.
+
+# Keyword arguments that give an agent its display name
+# (`Agent(name="researcher")`, `Agent(role="analyst")`). Both languages.
+name_kwargs = ["name", "role", "id", "agent_id"]
+
+[python]
+# `.compile()` is an agent graph only when called on a LangGraph graph: a
+# variable assigned one of these classes, one these builder methods were
+# called on, or a builder chain (`StateGraph(S).add_node(...).compile()`).
+# Any other `.compile(` (re, torch, SQLAlchemy, jq, ...) is not an agent.
+graph_classes = ["StateGraph", "MessageGraph"]
+graph_builder_methods = ["add_node", "add_edge", "add_conditional_edges", "add_sequence",
+                         "set_entry_point", "set_finish_point"]
+# In a file that imports a package starting with this (langgraph,
+# langgraph_supervisor, langgraph_swarm), `x.compile()` on a variable that is
+# not an imported module counts too: the graph was built in another function.
+graph_package_prefix = "langgraph"
+# The Claude Agent SDK's packages. Its `query()` is a very common name, so the
+# import is dropped when the name is redefined anywhere in the file.
+claude_sdk_packages = ["claude_agent_sdk", "claude_code_sdk"]
+
+[javascript]
+# HTTP libraries whose `new Agent(...)` is a connection pool, not an LLM agent.
+http_agent_modules = ["undici", "http", "https", "node:http", "node:https"]
+# Options that mark an otherwise-unresolved `new Agent({...})` as an LLM agent.
+custom_agent_keys = [
+    "model", "modelId", "tools", "systemPrompt", "system", "instructions",
+    "messages", "provider", "providerId", "apiKey",
+]
+# HTTP-agent options: an unresolved `new Agent({...})` with these is an HTTP
+# agent. Known HTTP imports are excluded independently of their options.
+undici_agent_option_keys = [
+    "headersTimeout", "bodyTimeout", "connect", "pipelining",
+    "keepAliveTimeout", "keepAliveMaxTimeout", "connections", "factory",
+    "maxHeaderSize", "maxResponseSize",
+]
+# LangGraph builder methods; `.compile()` on a variable that used them is a graph.
+graph_builder_methods = ["addNode", "addEdge", "addConditionalEdges"]
+
+# Plain function exports that create/run an agent, per framework.
+[javascript.agent_exports]
+"Claude Agent SDK" = ["query"]
+Pi = [
+    "createAgentSession", "createAgentSessionFromServices", "createAgentSessionRuntime",
+    "agentLoop", "agentLoopContinue", "runAgentLoop", "runAgentLoopContinue",
+]

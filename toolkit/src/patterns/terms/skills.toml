@@ -1,0 +1,13 @@
+# Skill (SKILL.md) terms, used by toolkit/src/skills.py.
+#
+# Where a SKILL.md sits decides its origin:
+#   coding_assistant  under a hidden directory (.claude/, .agents/, .cursor/,
+#                     .github/, ...): a skill for the developers' coding
+#                     assistant, not part of the application
+#   docs              under one of docs_dirs: a catalogue or documentation page
+#   project           anywhere else: a skill the project ships or loads
+docs_dirs = ["docs", "doc", "documentation", "website", "site", "www"]
+
+# A folder named like a version (1.0.0, v2) is not the skill's name: the
+# folder above it is. Used only when SKILL.md has no `name:` front matter.
+version_dir_regex = '^v?\d+(\.\d+)*$'

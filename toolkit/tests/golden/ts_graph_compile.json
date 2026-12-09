@@ -1,0 +1,80 @@
+{
+ "_detected_frameworks": [
+  "Graph Compile"
+ ],
+ "_framework_call_counts": {},
+ "_imported_frameworks": [
+  "LangGraph"
+ ],
+ "files_scanned": 3,
+ "files_with_parse_errors": 0,
+ "other_findings": [],
+ "radar_summary": {
+  "agent_evidence": [
+   {
+    "file": "langgraph.ts",
+    "framework": "Graph Compile",
+    "line": 7,
+    "line_content": "return builder.compile();",
+    "matched": "builder.compile(",
+    "module": null,
+    "name": null,
+    "package": null,
+    "params": [],
+    "tools_bound": []
+   },
+   {
+    "file": "own_graph.ts",
+    "framework": "Graph Compile",
+    "line": 7,
+    "line_content": "return graph.compile();",
+    "matched": "graph.compile(",
+    "module": null,
+    "name": null,
+    "package": null,
+    "params": [],
+    "tools_bound": []
+   }
+  ],
+  "custom_agent_evidence": [],
+  "has_confirmed_llm_tool_calling": false,
+  "has_rag": false,
+  "llm_tool_names": [],
+  "n_agents": 2,
+  "n_confirmed_tool_definitions": 0,
+  "n_custom_agents": 0,
+  "n_distinct_skills": 0,
+  "n_mcp_tool_calls": 0,
+  "n_rag_interactions": 0,
+  "n_rag_reads": 0,
+  "n_rag_writes": 0,
+  "n_skills": 0,
+  "n_skills_coding_assistant": 0,
+  "n_skills_docs": 0,
+  "n_skills_project": 0,
+  "n_stores": 0,
+  "n_stores_read": 0,
+  "n_stores_written": 0,
+  "n_tool_bindings": 0,
+  "n_tool_definition_markers": 0,
+  "n_tool_definitions": 0,
+  "n_tool_interactions": 0,
+  "n_tool_invocations": 0,
+  "n_tools": 0,
+  "rag_interaction_evidence": [],
+  "rag_read_frameworks": [],
+  "rag_readers": [],
+  "rag_write_frameworks": [],
+  "rag_writers": [],
+  "shared_across_agents": false,
+  "skill_evidence": [],
+  "store_backends": [],
+  "store_evidence": [],
+  "store_frameworks": [],
+  "tool_definition_evidence": [],
+  "tool_definition_sites": [],
+  "tool_interaction_evidence": [],
+  "unsanitized_writes": false
+ },
+ "total_files": 3
+}

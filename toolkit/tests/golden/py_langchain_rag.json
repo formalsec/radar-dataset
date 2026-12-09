@@ -1,0 +1,297 @@
+{
+ "_detected_frameworks": [
+  "LangChain"
+ ],
+ "_framework_call_counts": {
+  "LangChain": 7
+ },
+ "_imported_frameworks": [
+  "LangChain"
+ ],
+ "files_scanned": 3,
+ "files_with_parse_errors": 0,
+ "other_findings": [
+  {
+   "file": "app/agent.py",
+   "framework": null,
+   "line": 25,
+   "line_content": "agent = create_tool_calling_agent(llm, [search_docs, similar], prompt=None)",
+   "matched": "agent =",
+   "name": null,
+   "type": "agent_marker"
+  },
+  {
+   "file": "app/agent.py",
+   "framework": null,
+   "line": 26,
+   "line_content": "executor = AgentExecutor(agent=agent, tools=[search_docs, similar])",
+   "matched": "agent=",
+   "name": null,
+   "type": "agent_marker"
+  },
+  {
+   "file": "app/agent.py",
+   "framework": "LangChain",
+   "line": 30,
+   "matched": ".invoke(",
+   "name": "executor",
+   "type": "call"
+  }
+ ],
+ "radar_summary": {
+  "agent_evidence": [
+   {
+    "file": "app/agent.py",
+    "framework": "LangChain",
+    "line": 25,
+    "line_content": "agent = create_tool_calling_agent(llm, [search_docs, similar], prompt=None)",
+    "matched": "create_tool_calling_agent(",
+    "module": "langchain.agents",
+    "name": "agent",
+    "package": "langchain",
+    "params": [
+     "llm",
+     "[search_docs, similar]",
+     "prompt=None"
+    ],
+    "tools_bound": [
+     "search_docs",
+     "similar"
+    ]
+   }
+  ],
+  "custom_agent_evidence": [],
+  "has_confirmed_llm_tool_calling": false,
+  "has_rag": true,
+  "llm_tool_names": [],
+  "n_agents": 1,
+  "n_confirmed_tool_definitions": 2,
+  "n_custom_agents": 0,
+  "n_distinct_skills": 0,
+  "n_mcp_tool_calls": 0,
+  "n_rag_interactions": 4,
+  "n_rag_reads": 3,
+  "n_rag_writes": 1,
+  "n_skills": 0,
+  "n_skills_coding_assistant": 0,
+  "n_skills_docs": 0,
+  "n_skills_project": 0,
+  "n_stores": 1,
+  "n_stores_read": 1,
+  "n_stores_written": 1,
+  "n_tool_bindings": 2,
+  "n_tool_definition_markers": 2,
+  "n_tool_definitions": 2,
+  "n_tool_interactions": 3,
+  "n_tool_invocations": 1,
+  "n_tools": 2,
+  "rag_interaction_evidence": [
+   {
+    "file": "app/agent.py",
+    "framework": "LangChain",
+    "kind": "read",
+    "line": 7,
+    "line_content": "retriever = vectordb.as_retriever(search_kwargs={\"k\": 4})",
+    "matched": ".as_retriever(",
+    "module": "langchain_community.vectorstores",
+    "name": "vectordb",
+    "package": "langchain_community",
+    "params": [
+     "search_kwargs={'k': 4}"
+    ],
+    "store": "app/store.py:5:12",
+    "unsanitized": null
+   },
+   {
+    "file": "app/agent.py",
+    "framework": "LangChain",
+    "kind": "read",
+    "line": 13,
+    "line_content": "docs = retriever.invoke(query)",
+    "matched": ".invoke(",
+    "module": "langchain_community.vectorstores",
+    "name": "retriever",
+    "package": "langchain_community",
+    "params": [
+     "query"
+    ],
+    "store": "app/store.py:5:12",
+    "unsanitized": null
+   },
+   {
+    "file": "app/agent.py",
+    "framework": "LangChain",
+    "kind": "read",
+    "line": 20,
+    "line_content": "return str(vectordb.similarity_search(query, k=2))",
+    "matched": ".similarity_search(",
+    "module": "langchain_community.vectorstores",
+    "name": "vectordb",
+    "package": "langchain_community",
+    "params": [
+     "query",
+     "k=2"
+    ],
+    "store": "app/store.py:5:12",
+    "unsanitized": null
+   },
+   {
+    "file": "app/store.py",
+    "framework": "LangChain",
+    "kind": "write",
+    "line": 9,
+    "line_content": "vectordb.add_documents(docs)",
+    "matched": ".add_documents(",
+    "module": "langchain_community.vectorstores",
+    "name": "vectordb",
+    "package": "langchain_community",
+    "params": [
+     "docs"
+    ],
+    "store": "app/store.py:5:12",
+    "unsanitized": false
+   }
+  ],
+  "rag_read_frameworks": [
+   "LangChain"
+  ],
+  "rag_readers": [],
+  "rag_write_frameworks": [
+   "LangChain"
+  ],
+  "rag_writers": [],
+  "shared_across_agents": false,
+  "skill_evidence": [],
+  "store_backends": [
+   "Chroma"
+  ],
+  "store_evidence": [
+   {
+    "agents": [],
+    "backend": "Chroma",
+    "file": "app/store.py",
+    "framework": "LangChain",
+    "id": "app/store.py:5:12",
+    "line": 5,
+    "line_content": "vectordb = Chroma(collection_name=\"docs\", embedding_function=embeddings, persist_directory=\"./db\")",
+    "matched": "Chroma(",
+    "module": "langchain_community.vectorstores",
+    "n_reads": 3,
+    "n_writes": 1,
+    "package": "langchain_community",
+    "params": [
+     "collection_name='docs'",
+     "embedding_function=embeddings",
+     "persist_directory='./db'"
+    ],
+    "role": "read_write",
+    "variable": "vectordb"
+   }
+  ],
+  "store_frameworks": [
+   "LangChain"
+  ],
+  "tool_definition_evidence": [
+   {
+    "file": "app/agent.py",
+    "line": 10,
+    "line_content": "@tool",
+    "matched": "@tool"
+   },
+   {
+    "file": "app/agent.py",
+    "line": 17,
+    "line_content": "@tool",
+    "matched": "@tool"
+   }
+  ],
+  "tool_definition_sites": [
+   {
+    "file": "app/agent.py",
+    "framework": "LangChain",
+    "line": 10,
+    "line_content": "@tool",
+    "matched": "@tool",
+    "module": "langchain_core.tools",
+    "name": "search_docs",
+    "package": "langchain_core",
+    "params": [
+     "query: str"
+    ]
+   },
+   {
+    "file": "app/agent.py",
+    "framework": "LangChain",
+    "line": 17,
+    "line_content": "@tool",
+    "matched": "@tool",
+    "module": "langchain_core.tools",
+    "name": "similar",
+    "package": "langchain_core",
+    "params": [
+     "query: str"
+    ]
+   }
+  ],
+  "tool_interaction_evidence": [
+   {
+    "file": "app/agent.py",
+    "framework": "LangChain",
+    "kind": "bind_agent",
+    "line": 25,
+    "line_content": "agent = create_tool_calling_agent(llm, [search_docs, similar], prompt=None)",
+    "matched": "create_tool_calling_agent(",
+    "module": "langchain.agents",
+    "name": "agent",
+    "package": "langchain",
+    "params": [
+     "llm",
+     "[search_docs, similar]",
+     "prompt=None"
+    ],
+    "tools": [
+     "search_docs",
+     "similar"
+    ]
+   },
+   {
+    "file": "app/agent.py",
+    "framework": "LangChain",
+    "kind": "bind_model",
+    "line": 24,
+    "line_content": "model_with_tools = llm.bind_tools([search_docs, similar])",
+    "matched": "llm.bind_tools(",
+    "module": "langchain_openai",
+    "name": "llm",
+    "package": "langchain_openai",
+    "params": [
+     "[search_docs, similar]"
+    ],
+    "tools": [
+     "search_docs",
+     "similar"
+    ]
+   },
+   {
+    "file": "app/agent.py",
+    "framework": "LangChain",
+    "kind": "invoke",
+    "line": 29,
+    "line_content": "print(search_docs.invoke({\"query\": \"hello\"}))",
+    "matched": ".invoke(",
+    "module": "langchain_core.tools",
+    "name": "search_docs",
+    "package": "langchain_core",
+    "params": [
+     "{'query': 'hello'}"
+    ],
+    "tools": [
+     "search_docs"
+    ],
+    "variable": "search_docs"
+   }
+  ],
+  "unsanitized_writes": false
+ },
+ "total_files": 3
+}

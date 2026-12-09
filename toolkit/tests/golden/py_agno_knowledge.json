@@ -1,0 +1,259 @@
+{
+ "_detected_frameworks": [
+  "Agno"
+ ],
+ "_framework_call_counts": {
+  "Agno": 11
+ },
+ "_imported_frameworks": [
+  "Agno"
+ ],
+ "files_scanned": 1,
+ "files_with_parse_errors": 0,
+ "other_findings": [
+  {
+   "file": "app.py",
+   "framework": null,
+   "line": 24,
+   "line_content": "self.agent = Agent(name=\"assistant\", knowledge=self.kb)",
+   "matched": "self.agent =",
+   "name": null,
+   "type": "agent_marker"
+  }
+ ],
+ "radar_summary": {
+  "agent_evidence": [
+   {
+    "file": "app.py",
+    "framework": "Agno",
+    "line": 14,
+    "line_content": "chef = Agent(name=\"chef\", knowledge=recipes, search_knowledge=True)",
+    "matched": "Agent(",
+    "module": "agno.agent",
+    "name": "chef",
+    "package": "agno",
+    "params": [
+     "name='chef'",
+     "knowledge=recipes",
+     "search_knowledge=True"
+    ],
+    "tools_bound": []
+   },
+   {
+    "file": "app.py",
+    "framework": "Agno",
+    "line": 18,
+    "line_content": "support = Agent(name=\"support\", knowledge=Knowledge(vector_db=PgVector(table_name=\"faq\", db_url=\"postgresql://x\")))",
+    "matched": "Agent(",
+    "module": "agno.agent",
+    "name": "support",
+    "package": "agno",
+    "params": [
+     "name='support'",
+     "knowledge=Knowledge(vector_db=PgVector(table_name='faq', db_url='postgresql://x'))"
+    ],
+    "tools_bound": []
+   },
+   {
+    "file": "app.py",
+    "framework": "Agno",
+    "line": 24,
+    "line_content": "self.agent = Agent(name=\"assistant\", knowledge=self.kb)",
+    "matched": "Agent(",
+    "module": "agno.agent",
+    "name": "assistant",
+    "package": "agno",
+    "params": [
+     "name='assistant'",
+     "knowledge=self.kb"
+    ],
+    "tools_bound": []
+   },
+   {
+    "file": "app.py",
+    "framework": "Agno",
+    "line": 32,
+    "line_content": "writer = Agent(name=\"writer\", knowledge=plain)",
+    "matched": "Agent(",
+    "module": "agno.agent",
+    "name": "writer",
+    "package": "agno",
+    "params": [
+     "name='writer'",
+     "knowledge=plain"
+    ],
+    "tools_bound": []
+   }
+  ],
+  "custom_agent_evidence": [],
+  "has_confirmed_llm_tool_calling": false,
+  "has_rag": true,
+  "llm_tool_names": [],
+  "n_agents": 4,
+  "n_confirmed_tool_definitions": 0,
+  "n_custom_agents": 0,
+  "n_distinct_skills": 0,
+  "n_mcp_tool_calls": 0,
+  "n_rag_interactions": 3,
+  "n_rag_reads": 1,
+  "n_rag_writes": 2,
+  "n_skills": 0,
+  "n_skills_coding_assistant": 0,
+  "n_skills_docs": 0,
+  "n_skills_project": 0,
+  "n_stores": 3,
+  "n_stores_read": 1,
+  "n_stores_written": 2,
+  "n_tool_bindings": 0,
+  "n_tool_definition_markers": 0,
+  "n_tool_definitions": 0,
+  "n_tool_interactions": 0,
+  "n_tool_invocations": 0,
+  "n_tools": 0,
+  "rag_interaction_evidence": [
+   {
+    "file": "app.py",
+    "framework": "Agno",
+    "kind": "write",
+    "line": 12,
+    "line_content": "recipes.load(recreate=False)",
+    "matched": ".load(",
+    "module": "agno.vectordb.lancedb",
+    "name": "recipes",
+    "package": "agno",
+    "params": [
+     "recreate=False"
+    ],
+    "store": "app.py:10:6",
+    "unsanitized": false
+   },
+   {
+    "file": "app.py",
+    "framework": "Agno",
+    "kind": "read",
+    "line": 15,
+    "line_content": "hits = recipes.search(\"thai curry\")",
+    "matched": ".search(",
+    "module": "agno.vectordb.lancedb",
+    "name": "recipes",
+    "package": "agno",
+    "params": [
+     "'thai curry'"
+    ],
+    "store": "app.py:10:6",
+    "unsanitized": null
+   },
+   {
+    "file": "app.py",
+    "framework": "Agno",
+    "kind": "write",
+    "line": 27,
+    "line_content": "self.kb.add_content(text_content=text)",
+    "matched": ".add_content(",
+    "module": "agno.vectordb.lancedb",
+    "name": "self.kb",
+    "package": "agno",
+    "params": [
+     "text_content=text"
+    ],
+    "store": "app.py:23:39",
+    "unsanitized": false
+   }
+  ],
+  "rag_read_frameworks": [
+   "Agno"
+  ],
+  "rag_readers": [
+   "chef"
+  ],
+  "rag_write_frameworks": [
+   "Agno"
+  ],
+  "rag_writers": [
+   "assistant",
+   "chef"
+  ],
+  "shared_across_agents": false,
+  "skill_evidence": [],
+  "store_backends": [
+   "LanceDb",
+   "PgVector"
+  ],
+  "store_evidence": [
+   {
+    "agents": [
+     "chef"
+    ],
+    "backend": "LanceDb",
+    "file": "app.py",
+    "framework": "Agno",
+    "id": "app.py:10:6",
+    "line": 10,
+    "line_content": "db = LanceDb(table_name=\"recipes\", uri=\"tmp/lancedb\")",
+    "matched": "LanceDb(",
+    "module": "agno.vectordb.lancedb",
+    "n_reads": 1,
+    "n_writes": 1,
+    "package": "agno",
+    "params": [
+     "table_name='recipes'",
+     "uri='tmp/lancedb'"
+    ],
+    "role": "read_write",
+    "variable": "db"
+   },
+   {
+    "agents": [
+     "support"
+    ],
+    "backend": "PgVector",
+    "file": "app.py",
+    "framework": "Agno",
+    "id": "app.py:18:63",
+    "line": 18,
+    "line_content": "support = Agent(name=\"support\", knowledge=Knowledge(vector_db=PgVector(table_name=\"faq\", db_url=\"postgresql://x\")))",
+    "matched": "PgVector(",
+    "module": "agno.vectordb.pgvector",
+    "n_reads": 0,
+    "n_writes": 0,
+    "package": "agno",
+    "params": [
+     "table_name='faq'",
+     "db_url='postgresql://x'"
+    ],
+    "role": "unused",
+    "variable": null
+   },
+   {
+    "agents": [
+     "assistant"
+    ],
+    "backend": "LanceDb",
+    "file": "app.py",
+    "framework": "Agno",
+    "id": "app.py:23:39",
+    "line": 23,
+    "line_content": "self.kb = Knowledge(vector_db=LanceDb(table_name=\"notes\", uri=\"tmp/notes\"))",
+    "matched": "LanceDb(",
+    "module": "agno.vectordb.lancedb",
+    "n_reads": 0,
+    "n_writes": 1,
+    "package": "agno",
+    "params": [
+     "table_name='notes'",
+     "uri='tmp/notes'"
+    ],
+    "role": "write_only",
+    "variable": null
+   }
+  ],
+  "store_frameworks": [
+   "Agno"
+  ],
+  "tool_definition_evidence": [],
+  "tool_definition_sites": [],
+  "tool_interaction_evidence": [],
+  "unsanitized_writes": false
+ },
+ "total_files": 1
+}

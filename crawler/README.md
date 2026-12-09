@@ -55,9 +55,9 @@ Repository classification workflow based on repository metadata, README/content 
 
 LLM-backed repository classifier. It supports model selection, input/output files, limits, resume/checkpoint behavior, retries, interruption handling, and classification reasoning/error fields.
 
-### `src/venn_packages,py`
+### `src/venn_packages.py`
 
-Generates comparison inputs and visualizations from classifier results. The comma in the filename is part of the current filename; commands must reference the literal path, or the file should be renamed to the conventional `venn_packages.py` before using a conventional module command.
+Generates comparison inputs and visualizations from classifier results.
 
 ## Output directories
 

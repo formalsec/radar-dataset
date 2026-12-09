@@ -1,0 +1,231 @@
+{
+ "_detected_frameworks": [
+  "LlamaIndex"
+ ],
+ "_framework_call_counts": {
+  "LlamaIndex": 5
+ },
+ "_imported_frameworks": [
+  "LlamaIndex"
+ ],
+ "files_scanned": 1,
+ "files_with_parse_errors": 0,
+ "other_findings": [
+  {
+   "file": "rag.py",
+   "framework": null,
+   "line": 19,
+   "line_content": "agent = ReActAgent.from_tools([multiply_tool, docs_tool], verbose=True)",
+   "matched": "agent =",
+   "name": null,
+   "type": "agent_marker"
+  },
+  {
+   "file": "rag.py",
+   "framework": "LlamaIndex",
+   "line": 25,
+   "matched": ".chat(",
+   "name": "agent",
+   "type": "call"
+  }
+ ],
+ "radar_summary": {
+  "agent_evidence": [
+   {
+    "file": "rag.py",
+    "framework": "LlamaIndex",
+    "line": 19,
+    "line_content": "agent = ReActAgent.from_tools([multiply_tool, docs_tool], verbose=True)",
+    "matched": "ReActAgent.from_tools(",
+    "module": "llama_index.core.agent",
+    "name": "agent",
+    "package": "llama_index",
+    "params": [
+     "[multiply_tool, docs_tool]",
+     "verbose=True"
+    ],
+    "tools_bound": []
+   }
+  ],
+  "custom_agent_evidence": [],
+  "has_confirmed_llm_tool_calling": false,
+  "has_rag": true,
+  "llm_tool_names": [],
+  "n_agents": 1,
+  "n_confirmed_tool_definitions": 2,
+  "n_custom_agents": 0,
+  "n_distinct_skills": 0,
+  "n_mcp_tool_calls": 0,
+  "n_rag_interactions": 4,
+  "n_rag_reads": 3,
+  "n_rag_writes": 1,
+  "n_skills": 0,
+  "n_skills_coding_assistant": 0,
+  "n_skills_docs": 0,
+  "n_skills_project": 0,
+  "n_stores": 2,
+  "n_stores_read": 1,
+  "n_stores_written": 1,
+  "n_tool_bindings": 0,
+  "n_tool_definition_markers": 0,
+  "n_tool_definitions": 2,
+  "n_tool_interactions": 0,
+  "n_tool_invocations": 0,
+  "n_tools": 2,
+  "rag_interaction_evidence": [
+   {
+    "file": "rag.py",
+    "framework": "LlamaIndex",
+    "kind": "read",
+    "line": 8,
+    "line_content": "retriever = index.as_retriever(similarity_top_k=3)",
+    "matched": ".as_retriever(",
+    "module": "llama_index.core",
+    "name": "index",
+    "package": "llama_index",
+    "params": [
+     "similarity_top_k=3"
+    ],
+    "store": "rag.py:6:9",
+    "unsanitized": null
+   },
+   {
+    "file": "rag.py",
+    "framework": "LlamaIndex",
+    "kind": "read",
+    "line": 22,
+    "line_content": "print(query_engine.query(\"summary?\"))",
+    "matched": ".query(",
+    "module": "llama_index.core",
+    "name": "query_engine",
+    "package": "llama_index",
+    "params": [
+     "'summary?'"
+    ],
+    "store": "rag.py:6:9",
+    "unsanitized": null
+   },
+   {
+    "file": "rag.py",
+    "framework": "LlamaIndex",
+    "kind": "read",
+    "line": 23,
+    "line_content": "print(retriever.retrieve(\"details\"))",
+    "matched": ".retrieve(",
+    "module": "llama_index.core",
+    "name": "retriever",
+    "package": "llama_index",
+    "params": [
+     "'details'"
+    ],
+    "store": "rag.py:6:9",
+    "unsanitized": null
+   },
+   {
+    "file": "rag.py",
+    "framework": "LlamaIndex",
+    "kind": "write",
+    "line": 24,
+    "line_content": "index.insert(documents[0])",
+    "matched": ".insert(",
+    "module": "llama_index.core",
+    "name": "index",
+    "package": "llama_index",
+    "params": [
+     "documents[0]"
+    ],
+    "store": "rag.py:6:9",
+    "unsanitized": false
+   }
+  ],
+  "rag_read_frameworks": [
+   "LlamaIndex"
+  ],
+  "rag_readers": [],
+  "rag_write_frameworks": [
+   "LlamaIndex"
+  ],
+  "rag_writers": [],
+  "shared_across_agents": false,
+  "skill_evidence": [],
+  "store_backends": [
+   "LlamaIndex"
+  ],
+  "store_evidence": [
+   {
+    "agents": [],
+    "backend": "LlamaIndex",
+    "file": "rag.py",
+    "framework": "LlamaIndex",
+    "id": "rag.py:5:13",
+    "line": 5,
+    "line_content": "documents = SimpleDirectoryReader(\"./data\").load_data()",
+    "matched": "SimpleDirectoryReader(",
+    "module": "llama_index.core",
+    "n_reads": 0,
+    "n_writes": 0,
+    "package": "llama_index",
+    "params": [
+     "'./data'"
+    ],
+    "role": "unused",
+    "variable": null
+   },
+   {
+    "agents": [],
+    "backend": "LlamaIndex",
+    "file": "rag.py",
+    "framework": "LlamaIndex",
+    "id": "rag.py:6:9",
+    "line": 6,
+    "line_content": "index = VectorStoreIndex.from_documents(documents)",
+    "matched": "VectorStoreIndex.from_documents(",
+    "module": "llama_index.core",
+    "n_reads": 3,
+    "n_writes": 1,
+    "package": "llama_index",
+    "params": [
+     "documents"
+    ],
+    "role": "read_write",
+    "variable": "index"
+   }
+  ],
+  "store_frameworks": [
+   "LlamaIndex"
+  ],
+  "tool_definition_evidence": [],
+  "tool_definition_sites": [
+   {
+    "file": "rag.py",
+    "framework": "LlamaIndex",
+    "line": 16,
+    "line_content": "multiply_tool = FunctionTool.from_defaults(fn=multiply)",
+    "matched": "FunctionTool.from_defaults(",
+    "module": "llama_index.core.tools",
+    "name": "multiply_tool",
+    "package": "llama_index",
+    "params": [
+     "fn=multiply"
+    ]
+   },
+   {
+    "file": "rag.py",
+    "framework": "LlamaIndex",
+    "line": 17,
+    "line_content": "docs_tool = QueryEngineTool.from_defaults(query_engine=query_engine, name=\"docs\")",
+    "matched": "QueryEngineTool.from_defaults(",
+    "module": "llama_index.core.tools",
+    "name": "docs_tool",
+    "package": "llama_index",
+    "params": [
+     "query_engine=query_engine",
+     "name='docs'"
+    ]
+   }
+  ],
+  "tool_interaction_evidence": [],
+  "unsanitized_writes": false
+ },
+ "total_files": 1
+}

@@ -2,7 +2,7 @@
 scan_api.py (extended)
 
 Same as before, plus repo-level aggregation of the new per-file fields from
-pattern_detector.py: named_stores, store_agent_links, write_sites, read_sites.
+the detector (toolkit/src/detector/): named_stores, store_agent_links, write_sites, read_sites.
 Produces shared_across_agents, rag_writers, rag_readers, unsanitized_writes --
 the RADAR paper's Structure/RAG metadata fields -- as repo-summary output.
 
@@ -39,10 +39,14 @@ import tarfile
 import time
 from pathlib import Path
 
+from . import js_ast
 from .github_fetcher import GitHubClient, GITHUB_API, _parse_owner_repo
 from .incremental_json import IncrementalJSONArrayWriter, already_processed_keys
-from .pattern_detector import PatternDetector, EXTENSION_LANGUAGE_MAP, apply_framework_confirmation
+from .detector import PatternDetector, EXTENSION_LANGUAGE_MAP
+from .skills import skill_finding
+from .repo_summary import _store_id, merge_file_results, other_findings, python_module_keys, summarize
 from .util import RunMetadata, timestamped_results_path, utc_now_iso
+
 
 _PACKAGE_DIR = Path(__file__).parent
 _DEFAULT_PATTERNS_PATH = _PACKAGE_DIR / "data" / "patterns_verified.json"
@@ -54,6 +58,10 @@ EXCLUDED_DIR_NAMES = {
     ".pytest_cache", "coverage", ".tox", "vendor", "test", "tests", "evals",
     "examples", "example", "demo", "demos", "tutorial", "tutorials",
     "showcase", "cookbook",
+    # test suites and fixtures under other names (Jest's __tests__ /
+    # __mocks__, end-to-end suites, benchmark harnesses)
+    "__tests__", "__mocks__", "__fixtures__", "fixtures", "e2e",
+    "benchmark", "benchmarks",
 }
 RELEVANT_EXTENSIONS = set(EXTENSION_LANGUAGE_MAP.keys())
 
@@ -93,6 +101,11 @@ def iter_tarball_source_files(tar_bytes):
 
             suffix = Path(rel).suffix.lower()
             is_relevant = suffix in RELEVANT_EXTENSIONS
+            if not is_relevant and Path(rel).name == "SKILL.md":
+                f = tar.extractfile(member)
+                text = f.read().decode("utf-8", errors="replace") if f is not None else None
+                yield rel, text, member.size, False  # read for skills.skill_finding, not analysed
+                continue
             if not is_relevant:
                 yield rel, None, member.size, False
                 continue
@@ -108,27 +121,6 @@ def iter_tarball_source_files(tar_bytes):
                 continue
             text = raw.decode("utf-8", errors="replace")
             yield rel, text, member.size, True
-
-
-def _store_id(rel, ref):
-    """A store instance's repo-wide id. `ref` is what the detector attaches
-    to a site: the creation's (line, col) in this file, or already a
-    "file:line:col" id for a store imported from another file. The column
-    keeps two stores created on one line apart."""
-    if ref is None or isinstance(ref, str):
-        return ref
-    return f"{rel}:{ref[0]}:{ref[1]}"
-
-
-def _python_module_keys(rel):
-    """Every dotted path a Python file can be imported as: `src/app/store.py`
-    -> {"store", "app.store", "src.app.store"}. All suffixes, because the
-    import root (src layout, a package subdirectory, a relative import whose
-    dots ast drops) isn't knowable from the file alone."""
-    parts = list(Path(rel).with_suffix("").parts)
-    if parts and parts[-1] == "__init__":
-        parts.pop()
-    return {".".join(parts[i:]) for i in range(len(parts))}
 
 
 def _collect_exports(results):
@@ -153,7 +145,7 @@ def _collect_exports(results):
         exports[kind].setdefault(module, {}).setdefault(var, value)
 
     for rel, result in results.items():
-        modules = _python_module_keys(rel) if result.language == "python" else {rel}
+        modules = python_module_keys(rel) if result.language == "python" else {rel}
         for module in modules:
             for var, (framework, ref) in result.store_vars.items():
                 if "." not in var and ref is not None:
@@ -190,37 +182,18 @@ def _export_import_hint(exports):
     return re.compile("|".join(parts), re.MULTILINE) if parts else None
 
 
-def _is_local_python_import(canonical, local_modules):
-    """`from agents import researcher` in a repo with its own agents/
-    package is not the OpenAI Agents SDK. `canonical` is module.Symbol or a
-    bare module."""
-    return canonical in local_modules or canonical.rpartition(".")[0] in local_modules
-
-
 def scan_tarball(detector, tar_bytes):
-    """
-    Mirrors scan_local.py's scan_one_repo(), sourced from tarball bytes.
+    """Analyse every source file of one repo tarball, in two passes, and
+    combine the per-file results into the repo-level radar_summary
+    (repo_summary.py).
 
-    Simplified output, by design: everything the scan finds is collected
-    into ONE flat `findings` list (name + matched pattern text + line +
-    framework, all together, sortable by file/line for manual
-    spot-checking) instead of eight overlapping raw-count structures.
-    radar_summary is still computed from the fuller per-file structured
-    data internally (store_agent_links, write/read attribution, etc.) --
-    that machinery didn't go away, it's just not all surfaced in the
-    output anymore. If you need the old raw category/pattern-count detail
-    back, it's still available via detector.analyze_source(...).categories
-    per file; it's just not aggregated into the repo-level result by default.
+    Pass 1 analyses every file. Pass 2 re-analyses only the files that
+    import a store or agent another file created (_collect_exports), so a
+    write, read or call made in a different file from the creation is
+    attributed to that specific store/agent.
     """
     total_files = 0
-    files_with_parse_errors = 0
-    findings = []
-    agent_instances = []   # kept internally for radar_summary math (not returned raw)
-    custom_agent_instances = []
-    stores = {}  # "file:line:col" -> one entry per store instance
-    store_agent_links = []
-    write_sites = []
-    read_sites = []
+    skill_findings = []
     results = {}  # rel -> FileResult, in tarball order
 
     # Supply local JS/TS modules for tools passed through imported factories.
@@ -235,11 +208,7 @@ def scan_tarball(detector, tar_bytes):
         if (Path(rel).name == "SKILL.md" and rel not in seen_skill_files
                 and size_bytes <= detector.max_file_size_bytes):
             seen_skill_files.add(rel)
-            findings.append({
-                "type": "skill", "name": Path(rel).parent.name or None,
-                "framework": None, "matched": "SKILL.md", "source": "file",
-                "file": rel, "line": 1,
-            })
+            skill_findings.append(skill_finding(rel, text))
         if not is_relevant or text is None:
             continue
 
@@ -259,194 +228,21 @@ def scan_tarball(detector, tar_bytes):
                     text, rel, size_bytes=size_bytes,
                     javascript_sources=javascript_sources, external_exports=exports)
 
-    local_python_modules = {
-        module for rel, result in results.items() if result.language == "python"
-        for module in _python_module_keys(rel)
-    }
-    imported_frameworks = set()
-    framework_call_counts = {}
-
-    files_scanned = len(results)
-    for rel, result in results.items():
-        # `files_scanned` already counted this file above -- a parse error
-        # (e.g. unresolved git-conflict markers, see test_counts.py) does
-        # NOT skip a file, it just leaves it with empty findings, so
-        # "scanned" alone doesn't tell you whether a file's contents were
-        # actually analyzed. Surfaced separately rather than folded into
-        # skipped_reason, so files_scanned keeps its existing meaning for
-        # any code/report already relying on it.
-        if result.parse_error:
-            files_with_parse_errors += 1
-        is_python = result.language == "python"
-
-        for f in result.findings:
-            f = {**f, "file": rel}
-            if "store" in f:
-                f["store"] = _store_id(rel, f["store"])
-            findings.append(f)
-
-        for a in result.named_agents:
-            agent_instances.append({"name": a["name"], "tools_bound": a["tools_bound"]})
-        for c in result.custom_agents:
-            custom_agent_instances.append(c)
-        for s in result.named_stores:
-            sid = _store_id(rel, (s["line"], s["col"]))
-            stores[sid] = {
-                "id": sid, "variable": s["variable"], "framework": s["framework"],
-                "file": rel, "line": s["line"], "n_writes": 0, "n_reads": 0, "agents": set(),
-            }
-        for link in result.store_agent_links:
-            store_agent_links.append({**link, "store_id": _store_id(rel, link.get("store_ref"))})
-        for w in result.write_sites:
-            write_sites.append({**w, "store_id": _store_id(rel, w.get("store"))})
-        for r in result.read_sites:
-            read_sites.append({**r, "store_id": _store_id(rel, r.get("store"))})
-
-        for imp in result.imports:
-            if imp["framework"] and not (is_python and _is_local_python_import(imp["canonical"], local_python_modules)):
-                imported_frameworks.add(imp["framework"])
-        for framework, by_module in result.framework_uses.items():
-            n = sum(count for module, count in by_module.items()
-                    if not (is_python and _is_local_python_import(module, local_python_modules)))
-            if n:
-                framework_call_counts[framework] = framework_call_counts.get(framework, 0) + n
-
-    findings.sort(key=lambda f: (f["file"], f["line"]))
-
-    # Evidence for both agent counts below.
-    agent_evidence = [
-        {"name": f["name"], "framework": f["framework"], "matched": f["matched"],
-         "file": f["file"], "line": f["line"], "line_content": f.get("line_content")}
-        for f in findings if f["type"] == "agent"
-    ]
-    custom_agent_evidence = [
-        {"name": f["name"], "framework": f["framework"], "matched": f["matched"],
-         "file": f["file"], "line": f["line"], "line_content": f.get("line_content"),
-         "tool_names": f.get("tool_names")}
-        for f in findings if f["type"] == "custom_agent"
-    ]
-    tools_evidence = [
-        {"name": tool_name, "agent": f["name"], "framework": f["framework"],
-         "file": f["file"], "line": f["line"], "line_content": f.get("line_content"),
-         "source": "agent_tools_kwarg"}
-        for f in findings if f["type"] == "agent"
-        for tool_name in (f.get("tools_bound") or [])
-    ] + [
-        {"name": tool_name, "agent": f["name"], "framework": f["framework"],
-         "file": f["file"], "line": f["line"], "line_content": f.get("line_content"),
-         "source": "model_tool_binding"}
-        for f in findings if f["type"] == "custom_agent"
-        for tool_name in (f.get("tool_names") or [])
-    ] + [
-        {"name": f["name"], "agent": None, "framework": f["framework"],
-         "file": f["file"], "line": f["line"], "line_content": f.get("line_content"),
-         "source": "confirmed_tool_definition"}
-        for f in findings if f["type"] == "confirmed_tool_definition" and f.get("name")
-    ]
-    tool_definition_evidence = [
-        {"file": f["file"], "line": f["line"], "matched": f["matched"],
-         "line_content": f.get("line_content")}
-        for f in findings if f["type"] == "tool_definition"
-    ]
-
-    # n_agents counts every confirmed agent-creation call site, not unique
-    # names -- deduping by name repo-wide was collapsing distinct agents in
-    # different files that happen to share a common local variable name.
-    n_agents = len(agent_instances)
-    tools_bound_all = set()
-    for a in agent_instances:
-        tools_bound_all.update(a.get("tools_bound", []))
-    for c in custom_agent_instances:
-        tools_bound_all.update(c.get("tool_names") or [])
-    tools_bound_all.update(
-        ev["name"] for ev in tools_evidence if ev["source"] == "confirmed_tool_definition"
-    )
-    n_tools = len(tools_bound_all)
-    has_rag = len(stores) > 0
-
-    # Everything below is keyed by store INSTANCE (its "file:line:col" id), not
-    # by variable name: two unrelated `kb` variables in different files are
-    # two stores, and one store imported into three files is still one.
-    for link in store_agent_links:
-        if link["store_id"] in stores and link["agent"]:
-            stores[link["store_id"]]["agents"].add(link["agent"])
-    for sites, counter in ((write_sites, "n_writes"), (read_sites, "n_reads")):
-        for site in sites:
-            if site["store_id"] in stores:
-                stores[site["store_id"]][counter] += 1
-    shared_across_agents = any(len(s["agents"]) >= 2 for s in stores.values())
-
-    rag_writers = sorted({agent for s in stores.values() if s["n_writes"] for agent in s["agents"]})
-    rag_readers = sorted({agent for s in stores.values() if s["n_reads"] for agent in s["agents"]})
-    unsanitized_writes = any(w["unsanitized"] for w in write_sites)
-
-    # A store that is written but never read is a log/sink rather than
-    # retrieval memory; `role` keeps the two apart.
-    store_evidence = [{
-        **s, "agents": sorted(s["agents"]),
-        "role": ("read_write" if s["n_writes"] and s["n_reads"] else
-                 "write_only" if s["n_writes"] else "read_only" if s["n_reads"] else "unused"),
-    } for s in stores.values()]
-
-    # n_custom_agents: hand-rolled agents (no tracked framework) confirmed
-    # only via real tool-calling evidence. NOT guaranteed disjoint from
-    # n_agents: a file can have a framework-confirmed agent (e.g. a
-    # LangGraph StateGraph) AND separately bind tools to a model via
-    # `.bind_tools(` for one of that graph's nodes -- the same construction
-    # step, not a second agent. n_agents + n_custom_agents is a ceiling on
-    # a repo's agent count, not a verified total.
-    custom_agent_llm_tool_names = sorted({
-        name for c in custom_agent_instances for name in (c.get("tool_names") or [])
-    })
-    # One skill per eligible SKILL.md path, including mirrored copies.
-    skill_evidence = [f for f in findings if f['type'] == 'skill']
-
-    radar_summary = {
-        "n_agents": n_agents,
-        "agent_evidence": agent_evidence,
-        "n_custom_agents": len(custom_agent_instances),
-        "custom_agent_evidence": custom_agent_evidence,
-        "has_confirmed_llm_tool_calling": len(custom_agent_instances) > 0,
-        "llm_tool_names": custom_agent_llm_tool_names,
-        "n_tools": n_tools,
-        "tools_evidence": tools_evidence,
-        "n_skills": len(skill_evidence),
-        "skill_evidence": skill_evidence,
-        "n_confirmed_tool_definitions": sum(
-            1 for ev in tools_evidence if ev["source"] == "confirmed_tool_definition"
-        ),
-        "n_tool_definition_markers": len(tool_definition_evidence),
-        "tool_definition_evidence": tool_definition_evidence,
-        "has_rag": has_rag,
-        "n_stores": len(stores),
-        "store_evidence": store_evidence,
-        "store_frameworks": sorted({s["framework"] for s in stores.values()}),
-        "n_stores_written": sum(1 for s in stores.values() if s["n_writes"]),
-        "n_stores_read": sum(1 for s in stores.values() if s["n_reads"]),
-        "rag_write_frameworks": sorted({w["framework"] for w in write_sites}),
-        "rag_read_frameworks": sorted({r["framework"] for r in read_sites}),
-        "shared_across_agents": shared_across_agents,
-        "rag_writers": rag_writers,
-        "rag_readers": rag_readers,
-        "unsanitized_writes": unsanitized_writes,
-    }
-
-    # framework_comparison now reads off `findings` (single-attribution,
-    # already deduplicated) instead of raw pattern-match counts -- this
-    # also fixes the earlier noise where a repo using only Chroma would
-    # show five other frameworks under detected_only, just because they
-    # shared a generic verb.
-    detected_frameworks = {f["framework"] for f in findings if f.get("framework")}
-
+    repo = merge_file_results(results, skill_findings)
+    radar_summary = summarize(repo)
     return {
         "total_files": total_files,
-        "files_scanned": files_scanned,
-        "files_with_parse_errors": files_with_parse_errors,
+        "files_scanned": len(results),
+        "files_with_parse_errors": repo.files_with_parse_errors,
         "radar_summary": radar_summary,
-        "findings": findings,
-        "_detected_frameworks": sorted(detected_frameworks),  # consumed by build_output_record, not meant as final output
-        "_imported_frameworks": sorted(imported_frameworks),  # same
-        "_framework_call_counts": framework_call_counts,  # same
+        # everything else is already in radar_summary's evidence lists
+        "other_findings": other_findings(repo),
+        # consumed by build_output_record, not meant as final output:
+        # framework_comparison reads off the findings (single attribution,
+        # already deduplicated) rather than raw pattern-match counts
+        "_detected_frameworks": sorted({f["framework"] for f in repo.findings if f.get("framework")}),
+        "_imported_frameworks": sorted(repo.imported_frameworks),
+        "_framework_call_counts": repo.framework_call_counts,
     }
 
 
@@ -493,8 +289,22 @@ def build_output_record(entry, scan_result, status, error=None):
     return record
 
 
-def run(repos_json_path, out_path, patterns_path, token, max_file_size_bytes, limit, gc_every):
+def require_js_parser(allow_no_js=False):
+    """Stop before scanning when tree-sitter is missing (plain python3 outside nix-shell)."""
+    if js_ast.AVAILABLE:
+        return
+    msg = (f"tree-sitter is not available ({js_ast.IMPORT_ERROR}), so every "
+           ".js/.ts/.tsx file would be skipped without an error. Run inside "
+           "nix-shell, or pass --allow-no-js to scan Python only.")
+    if not allow_no_js:
+        raise SystemExit(f"error: {msg}")
+    print(f"warning: {msg}", file=sys.stderr)
+
+
+def run(repos_json_path, out_path, patterns_path, token, max_file_size_bytes, limit, gc_every,
+        allow_no_js=False):
     import json
+    require_js_parser(allow_no_js)
     token = token or os.environ.get("GITHUB_TOKEN")
     if not token:
         raise SystemExit("No GitHub token found. Set GITHUB_TOKEN or pass --token.")
@@ -554,11 +364,14 @@ def run(repos_json_path, out_path, patterns_path, token, max_file_size_bytes, li
             finally:
                 del tar_bytes
 
-            writer.write(build_output_record(entry, scan_result, status="scanned"))
+            record = build_output_record(entry, scan_result, status="scanned")
+            writer.write(record)
             n_scanned += 1
+            summary = record["radar_summary"]
             print(f"[{i}/{n_total}] scanned      {name:45s} "
-                  f"files={scan_result['files_scanned']:5d}  "
-                  f"findings={len(scan_result['findings']):4d}")
+                  f"files={scan_result['files_scanned']:5d}  agents={summary['n_agents']:3d}  "
+                  f"tools={summary['n_tools']:3d}  stores={summary['n_stores']:3d}")
+            del record
             del scan_result
 
             if i % gc_every == 0:
@@ -589,12 +402,14 @@ def main():
     ap.add_argument("--max-file-size", type=int, default=2 * 1024 * 1024)
     ap.add_argument("--limit", type=int, default=None)
     ap.add_argument("--gc-every", type=int, default=25)
+    ap.add_argument("--allow-no-js", action="store_true",
+                    help="scan even when tree-sitter is missing (JS/TS files are then skipped)")
     args = ap.parse_args()
 
     out_json = args.out_json or str(timestamped_results_path(_DEFAULT_RESULTS_DIR))
 
     run(args.repos_json, out_json, args.patterns, args.token,
-        args.max_file_size, args.limit, args.gc_every)
+        args.max_file_size, args.limit, args.gc_every, args.allow_no_js)
 
 
 if __name__ == "__main__":

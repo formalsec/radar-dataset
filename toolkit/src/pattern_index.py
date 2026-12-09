@@ -109,6 +109,13 @@ def _heading_language(heading):
     return None
 
 
+# Sections that describe detection rather than list patterns: their tables
+# hold examples and conditions (`tools:`, `require`), which would otherwise be
+# read as patterns. The "Confirmed JS/TS Detection" detectors are implemented
+# in code (detector/javascript/tools.py, tool_registries.py).
+_DESCRIPTIVE_HEADINGS = ("detection methods", "confirmed js/ts detection")
+
+
 def parse_file(path, category):
     frameworks = {}
     generic = {}
@@ -116,7 +123,7 @@ def parse_file(path, category):
     fallback_label = f"{category}_api_patterns"
 
     for heading, body in _split_sections(Path(path).read_text(encoding="utf-8")):
-        if "detection methods" in heading.lower():
+        if heading.lower().startswith(_DESCRIPTIVE_HEADINGS):
             continue
         heading_language = _heading_language(heading)
         for line in body:

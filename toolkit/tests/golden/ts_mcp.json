@@ -1,0 +1,120 @@
+{
+ "_detected_frameworks": [
+  "MCP SDK"
+ ],
+ "_framework_call_counts": {
+  "MCP SDK": 4
+ },
+ "_imported_frameworks": [
+  "MCP SDK"
+ ],
+ "files_scanned": 2,
+ "files_with_parse_errors": 0,
+ "other_findings": [],
+ "radar_summary": {
+  "agent_evidence": [],
+  "custom_agent_evidence": [],
+  "has_confirmed_llm_tool_calling": false,
+  "has_rag": false,
+  "llm_tool_names": [],
+  "n_agents": 0,
+  "n_confirmed_tool_definitions": 2,
+  "n_custom_agents": 0,
+  "n_distinct_skills": 0,
+  "n_mcp_tool_calls": 1,
+  "n_rag_interactions": 0,
+  "n_rag_reads": 0,
+  "n_rag_writes": 0,
+  "n_skills": 0,
+  "n_skills_coding_assistant": 0,
+  "n_skills_docs": 0,
+  "n_skills_project": 0,
+  "n_stores": 0,
+  "n_stores_read": 0,
+  "n_stores_written": 0,
+  "n_tool_bindings": 0,
+  "n_tool_definition_markers": 2,
+  "n_tool_definitions": 2,
+  "n_tool_interactions": 1,
+  "n_tool_invocations": 0,
+  "n_tools": 2,
+  "rag_interaction_evidence": [],
+  "rag_read_frameworks": [],
+  "rag_readers": [],
+  "rag_write_frameworks": [],
+  "rag_writers": [],
+  "shared_across_agents": false,
+  "skill_evidence": [],
+  "store_backends": [],
+  "store_evidence": [],
+  "store_frameworks": [],
+  "tool_definition_evidence": [
+   {
+    "file": "src/server.ts",
+    "line": 7,
+    "line_content": "server.tool(\"add\", { a: z.number(), b: z.number() }, async ({ a, b }) => ({",
+    "matched": "server.tool("
+   },
+   {
+    "file": "src/server.ts",
+    "line": 11,
+    "line_content": "server.registerTool(",
+    "matched": "registerTool("
+   }
+  ],
+  "tool_definition_sites": [
+   {
+    "file": "src/server.ts",
+    "framework": "MCP SDK",
+    "line": 7,
+    "line_content": "server.tool(\"add\", { a: z.number(), b: z.number() }, async ({ a, b }) => ({",
+    "matched": "tool(",
+    "module": "@modelcontextprotocol/sdk/server/mcp.js",
+    "name": "add",
+    "package": "@modelcontextprotocol/sdk",
+    "params": [
+     "\"add\"",
+     "{ a: z.number(), b: z.number() }",
+     "async ({ a, b }) => ({ content: [{ type: \"text\", text: String(a + b) }], })"
+    ]
+   },
+   {
+    "file": "src/server.ts",
+    "framework": "MCP SDK",
+    "line": 11,
+    "line_content": "server.registerTool(",
+    "matched": "registerTool(",
+    "module": "@modelcontextprotocol/sdk/server/mcp.js",
+    "name": "echo",
+    "package": "@modelcontextprotocol/sdk",
+    "params": [
+     "\"echo\"",
+     "{ description: \"Echo text\", inputSchema: { text: z.string() } }",
+     "async ({ text }) => ({ content: [{ type: \"text\", text }] })"
+    ]
+   }
+  ],
+  "tool_interaction_evidence": [
+   {
+    "file": "src/client.ts",
+    "framework": "MCP SDK",
+    "kind": "mcp_call",
+    "line": 7,
+    "line_content": "const result = await client.callTool({ name: \"add\", arguments: { a: 1, b: 2 } });",
+    "matched": ".callTool(",
+    "module": "@modelcontextprotocol/sdk/client/index.js",
+    "name": "add",
+    "package": "@modelcontextprotocol/sdk",
+    "params": [
+     "{ name: \"add\", arguments: { a: 1, b: 2 } }"
+    ],
+    "tools": [
+     "add"
+    ],
+    "variable": "client"
+   }
+  ],
+  "unsanitized_writes": false
+ },
+ "total_files": 2
+}

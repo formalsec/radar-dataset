@@ -1,0 +1,44 @@
+# Tool detection terms. The tool-definition patterns are in
+# ../tool_definition.md; these are the extra lists the code uses around them.
+
+# Methods that run a tool object directly, as opposed to handing it to an
+# agent. Only counted on a variable known to hold a confirmed tool. Both languages.
+invoke_methods = [
+    "invoke", "ainvoke", "run", "arun", "_run", "_arun", "call", "acall",
+    "execute", "forward", "func",
+]
+# MCP client calls: `session.call_tool("name", args)` / `client.callTool(..)`. Both languages.
+mcp_call_tool_methods = ["call_tool", "callTool"]
+
+[python]
+# Agent factories that take the tool list as a positional argument, and at
+# which index: `create_react_agent(llm, tools)`.
+positional_tools_arg_index = { create_react_agent = 1, create_openai_tools_agent = 1, create_tool_calling_agent = 1, create_structured_chat_agent = 1, initialize_agent = 0 }
+
+# Packages whose client makes an `mcp_call` count, and the framework it is credited to.
+[python.mcp_client_modules]
+mcp = "MCP SDK"
+fastmcp = "FastMCP"
+langchain_mcp_adapters = "LangChain"
+
+[javascript]
+# MCP SDK server methods that register one tool: `server.tool("name", ...)`.
+mcp_server_tool_methods = ["tool", "registerTool"]
+# Keys that make a plain object a tool definition in a hand-rolled registry:
+# a schema key plus `description` / `execute`.
+tool_schema_keys = ["inputSchema", "parameters", "schema"]
+tool_shape_extra_keys = ["description", "execute"]
+
+# Tool factories per framework, by the export they are imported as. A bare
+# `tool(` is left out of the pattern table on purpose (too generic); here each
+# entry is confirmed by the import, so `tool({...})` from "ai" is a Vercel AI
+# SDK tool and a local `tool()` helper is nothing.
+[javascript.tool_factories]
+"Vercel AI SDK" = ["tool", "dynamicTool"]
+LangChain = ["tool", "DynamicStructuredTool", "DynamicTool", "StructuredTool"]
+Mastra = ["createTool"]
+"OpenAI Agents SDK" = ["tool"]
+CopilotKit = ["useCopilotAction", "useFrontendTool"]
+"Google ADK" = ["FunctionTool"]
+LlamaIndex = ["tool", "FunctionTool"]
+"Claude Agent SDK" = ["tool"]

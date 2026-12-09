@@ -1,0 +1,129 @@
+{
+ "_detected_frameworks": [
+  "LangChain"
+ ],
+ "_framework_call_counts": {
+  "LangChain": 4
+ },
+ "_imported_frameworks": [
+  "LangChain"
+ ],
+ "files_scanned": 1,
+ "files_with_parse_errors": 0,
+ "other_findings": [],
+ "radar_summary": {
+  "agent_evidence": [],
+  "custom_agent_evidence": [
+   {
+    "file": "loop.py",
+    "framework": "LangChain",
+    "line": 15,
+    "line_content": "llm_with_tools = llm.bind_tools([add])",
+    "matched": "llm.bind_tools(",
+    "name": "llm",
+    "tool_names": [
+     "add"
+    ]
+   }
+  ],
+  "has_confirmed_llm_tool_calling": true,
+  "has_rag": false,
+  "llm_tool_names": [
+   "add"
+  ],
+  "n_agents": 0,
+  "n_confirmed_tool_definitions": 1,
+  "n_custom_agents": 1,
+  "n_distinct_skills": 0,
+  "n_mcp_tool_calls": 0,
+  "n_rag_interactions": 0,
+  "n_rag_reads": 0,
+  "n_rag_writes": 0,
+  "n_skills": 0,
+  "n_skills_coding_assistant": 0,
+  "n_skills_docs": 0,
+  "n_skills_project": 0,
+  "n_stores": 0,
+  "n_stores_read": 0,
+  "n_stores_written": 0,
+  "n_tool_bindings": 1,
+  "n_tool_definition_markers": 1,
+  "n_tool_definitions": 1,
+  "n_tool_interactions": 2,
+  "n_tool_invocations": 1,
+  "n_tools": 1,
+  "rag_interaction_evidence": [],
+  "rag_read_frameworks": [],
+  "rag_readers": [],
+  "rag_write_frameworks": [],
+  "rag_writers": [],
+  "shared_across_agents": false,
+  "skill_evidence": [],
+  "store_backends": [],
+  "store_evidence": [],
+  "store_frameworks": [],
+  "tool_definition_evidence": [
+   {
+    "file": "loop.py",
+    "line": 8,
+    "line_content": "@tool",
+    "matched": "@tool"
+   }
+  ],
+  "tool_definition_sites": [
+   {
+    "file": "loop.py",
+    "framework": "LangChain",
+    "line": 8,
+    "line_content": "@tool",
+    "matched": "@tool",
+    "module": "langchain_core.tools",
+    "name": "add",
+    "package": "langchain_core",
+    "params": [
+     "a: int",
+     "b: int"
+    ]
+   }
+  ],
+  "tool_interaction_evidence": [
+   {
+    "file": "loop.py",
+    "framework": "LangChain",
+    "kind": "bind_model",
+    "line": 15,
+    "line_content": "llm_with_tools = llm.bind_tools([add])",
+    "matched": "llm.bind_tools(",
+    "module": "langchain_openai",
+    "name": "llm",
+    "package": "langchain_openai",
+    "params": [
+     "[add]"
+    ],
+    "tools": [
+     "add"
+    ]
+   },
+   {
+    "file": "loop.py",
+    "framework": "LangChain",
+    "kind": "invoke",
+    "line": 26,
+    "line_content": "messages.append(ToolMessage(str(add.invoke(call[\"args\"])), tool_call_id=call[\"id\"]))",
+    "matched": ".invoke(",
+    "module": "langchain_core.tools",
+    "name": "add",
+    "package": "langchain_core",
+    "params": [
+     "call['args']"
+    ],
+    "tools": [
+     "add"
+    ],
+    "variable": "add"
+   }
+  ],
+  "unsanitized_writes": false
+ },
+ "total_files": 1
+}

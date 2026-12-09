@@ -26,14 +26,14 @@ bundled-library creation sites.
 | **LangGraph** | `StateGraph(`<br>`MessageGraph(`<br>`.add_node(`<br>`.compile(`<br>`create_react_agent(` |
 | **CrewAI** | `Agent(`<br>`@agent`<br>`@crew`<br>`Process.sequential`<br>`Process.hierarchical` |
 | **AutoGen** | `ConversableAgent(`<br>`AssistantAgent(`<br>`UserProxyAgent(` |
-| **LlamaIndex** | `ReActAgent(`<br>`OpenAIAgent(`<br>`FunctionCallingAgentWorker(`<br>`AgentRunner(`<br>`Workflow(`<br>`@step`<br>`StartEvent`<br>`StopEvent` |
+| **LlamaIndex** | `ReActAgent(`<br>`OpenAIAgent(`<br>`FunctionCallingAgentWorker(`<br>`AgentRunner(`<br>`ReActAgent.from_tools(`<br>`OpenAIAgent.from_tools(`<br>`FunctionCallingAgent.from_tools(`<br>`FunctionCallingAgentWorker.from_tools(`<br>`ReActAgentWorker.from_tools(`<br>`Workflow(`<br>`@step`<br>`StartEvent`<br>`StopEvent` *(the from_tools factory is the documented way to build the legacy LlamaIndex agents, more common than the bare constructor)* |
 | **Pydantic AI** | `pydantic_ai.Agent`<br>`from pydantic_ai import Agent`<br>`@agent.tool`<br>`@agent.tool_plain` |
 | **Smolagents** | `ToolCallingAgent(`<br>`CodeAgent(`<br>`ManagedAgent(` |
 | **Haystack** | `from haystack import Agent`<br>`Agent(`<br>`Pipeline(` |
 | **OpenAI Agents SDK** | `Agent(`<br>`from openai import Agent`<br>`from agents import Agent`<br>`openai.agents` |
 | **Bee Agent Framework** | `from beeai_framework.agents.react import ReActAgent`<br>`from beeai_framework.agents.requirement import RequirementAgent`<br>`ReActAgent(`<br>`RequirementAgent(`<br>*(package was renamed from `bee_agent_framework` to `beeai_framework`; match both import roots)* |
 | **Deep Agents** | `create_deep_agent(`<br>`from deepagents import create_deep_agent` *(the Python deepagents package -- same framework as JS's "Deep Agents JS" row below, canonicalized to one name via pattern_index.py's ALIASES, same as LangChain/LangChain.js)* |
-| **Google ADK** | `Agent(`<br>`LlmAgent(`<br>`from google.adk` *(Google's Agent Development Kit -- resolved via a google.adk submodule override in pattern_detector.py, so it's never misread as Google GenAI just because both import under plain google)* |
+| **Google ADK** | `Agent(`<br>`LlmAgent(`<br>`from google.adk` *(Google's Agent Development Kit -- resolved via a google.adk submodule override in detector/frameworks.py, so it's never misread as Google GenAI just because both import under plain google)* |
 
 ---
 
@@ -132,7 +132,7 @@ from claude_agent_sdk import query, ClaudeSDKClient
   (`new McpServer(`, `new Server(`); a bare `MCP` or `mcptool` token is too generic for creation
   detection and belongs instead under the Protocols-specific handoff/call signals, gated
   by confirmation logic (see Agent Handoffs doc). It's tracked here for
-  `framework_comparison`, but excluded from `n_agents` in pattern_detector.py --
+  `framework_comparison`, but excluded from `n_agents` in detector/javascript/agents.py --
   it creates a tool-exposing server, not an LLM agent.
 - LLM SDKs without an "Agent" abstraction (OpenAI SDK, Anthropic SDK, Google GenAI,
   Together SDK, Instructor, js-agent) are intentionally excluded from this file — they
@@ -144,7 +144,10 @@ from claude_agent_sdk import query, ClaudeSDKClient
   *custom*, hand-rolled agent, not "using the LangChain framework" — LangChain's own
   agent constructors call it internally, hidden inside the library, so seeing it in
   app code means that constructor was skipped. Counted as custom-agent evidence
-  (`n_custom_agents`) in pattern_detector.py, not via this table.
+  (`n_custom_agents`), not via this table -- except in a repo that already has
+  a LangChain/LangGraph agent, where it is how that agent's graph nodes get
+  their tools (scan_api drops it from the custom count; the binding itself
+  still counts as a tool interaction).
 
 Claude Agent SDK and Pi counts represent confirmed call sites, including Pi
 continuation-loop calls, not distinct agents or runtime invocations. Python

@@ -1,0 +1,151 @@
+{
+ "_detected_frameworks": [
+  "LangChain"
+ ],
+ "_framework_call_counts": {
+  "LangChain": 2
+ },
+ "_imported_frameworks": [
+  "LangChain"
+ ],
+ "files_scanned": 1,
+ "files_with_parse_errors": 0,
+ "other_findings": [],
+ "radar_summary": {
+  "agent_evidence": [],
+  "custom_agent_evidence": [],
+  "has_confirmed_llm_tool_calling": false,
+  "has_rag": true,
+  "llm_tool_names": [],
+  "n_agents": 0,
+  "n_confirmed_tool_definitions": 0,
+  "n_custom_agents": 0,
+  "n_distinct_skills": 0,
+  "n_mcp_tool_calls": 0,
+  "n_rag_interactions": 4,
+  "n_rag_reads": 1,
+  "n_rag_writes": 3,
+  "n_skills": 0,
+  "n_skills_coding_assistant": 0,
+  "n_skills_docs": 0,
+  "n_skills_project": 0,
+  "n_stores": 1,
+  "n_stores_read": 1,
+  "n_stores_written": 1,
+  "n_tool_bindings": 0,
+  "n_tool_definition_markers": 0,
+  "n_tool_definitions": 0,
+  "n_tool_interactions": 0,
+  "n_tool_invocations": 0,
+  "n_tools": 0,
+  "rag_interaction_evidence": [
+   {
+    "file": "src/routes.ts",
+    "framework": "LangChain",
+    "kind": "write",
+    "line": 14,
+    "line_content": "await store.addDocuments(req.body.docs);",
+    "matched": ".addDocuments(",
+    "module": "langchain/vectorstores/memory",
+    "name": "store",
+    "package": "langchain",
+    "params": [
+     "req.body.docs"
+    ],
+    "store": "src/routes.ts:9:15",
+    "unsanitized": true
+   },
+   {
+    "file": "src/routes.ts",
+    "framework": "LangChain",
+    "kind": "write",
+    "line": 20,
+    "line_content": "await store.addDocuments(docs);",
+    "matched": ".addDocuments(",
+    "module": "langchain/vectorstores/memory",
+    "name": "store",
+    "package": "langchain",
+    "params": [
+     "docs"
+    ],
+    "store": "src/routes.ts:9:15",
+    "unsanitized": false
+   },
+   {
+    "file": "src/routes.ts",
+    "framework": "LangChain",
+    "kind": "write",
+    "line": 27,
+    "line_content": "await store.addDocuments(docs);",
+    "matched": ".addDocuments(",
+    "module": "langchain/vectorstores/memory",
+    "name": "store",
+    "package": "langchain",
+    "params": [
+     "docs"
+    ],
+    "store": "src/routes.ts:9:15",
+    "unsanitized": true
+   },
+   {
+    "file": "src/routes.ts",
+    "framework": "LangChain",
+    "kind": "read",
+    "line": 32,
+    "line_content": "res.json(await store.similaritySearch(String(req.query.q), 3));",
+    "matched": ".similaritySearch(",
+    "module": "langchain/vectorstores/memory",
+    "name": "store",
+    "package": "langchain",
+    "params": [
+     "String(req.query.q)",
+     "3"
+    ],
+    "store": "src/routes.ts:9:15",
+    "unsanitized": null
+   }
+  ],
+  "rag_read_frameworks": [
+   "LangChain"
+  ],
+  "rag_readers": [],
+  "rag_write_frameworks": [
+   "LangChain"
+  ],
+  "rag_writers": [],
+  "shared_across_agents": false,
+  "skill_evidence": [],
+  "store_backends": [
+   "MemoryVectorStore"
+  ],
+  "store_evidence": [
+   {
+    "agents": [],
+    "backend": "MemoryVectorStore",
+    "file": "src/routes.ts",
+    "framework": "LangChain",
+    "id": "src/routes.ts:9:15",
+    "line": 9,
+    "line_content": "const store = new MemoryVectorStore(new OpenAIEmbeddings());",
+    "matched": "new MemoryVectorStore(",
+    "module": "langchain/vectorstores/memory",
+    "n_reads": 1,
+    "n_writes": 3,
+    "package": "langchain",
+    "params": [
+     "new OpenAIEmbeddings()"
+    ],
+    "role": "read_write",
+    "variable": "store"
+   }
+  ],
+  "store_frameworks": [
+   "LangChain"
+  ],
+  "tool_definition_evidence": [],
+  "tool_definition_sites": [],
+  "tool_interaction_evidence": [],
+  "unsanitized_writes": true
+ },
+ "total_files": 1
+}
