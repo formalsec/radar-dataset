@@ -2,8 +2,7 @@
 """Charts of agents, tools, skills and RAG stores against each repo's creation date.
 
     python -m toolkit.analysis.fetch_created <scan.json[.gz]> <created.json>   # once, needs gh
-    python -m toolkit.analysis.fetch_file_dates <scan.json[.gz]> <file_dates.json> <clone_dir>   # optional
-    python -m toolkit.analysis.make_adoption_figures <scan.json[.gz]> <created.json> <out_dir> [file_dates.json]
+    python -m toolkit.analysis.make_adoption_figures <scan.json[.gz]> <created.json> <out_dir>
 
 Writes three PNGs, in the style of make_figures.py:
   adoption_cumulative.png    cumulative count of agents/tools/skills/RAG stores by creation month,
@@ -12,10 +11,10 @@ Writes three PNGs, in the style of make_figures.py:
   adoption_by_year.png       repos with >= 1 agent/tool/skill/RAG store, by creation year
   adoption_per_project.png   adoption_cumulative divided by the projects created by each month
   adoption_cumulative_by_file.png, adoption_per_project_by_file.png
-                             (with file_dates.json) the same two, but each element is dated by
-                             when the file holding it was first committed
+                             the same two, but each element is dated by when the file
+                             holding it was first committed (its `added_at`)
   skills_by_origin_by_file.png
-                             (with file_dates.json) cumulative skills by SKILL.md date, one line
+                             cumulative skills by SKILL.md date (`added_at`), one line
                              per origin (project / coding assistant / docs)
 
 Counts are n_agents, n_tools, n_skills and n_stores from radar_summary. Repos without a
@@ -175,33 +174,38 @@ def cumulative(recs, created, out_dir):
         "Repository creation date", note, "adoption_per_project.png", out_dir, per_project=True)
 
 
-def element_files(summary):
-    """{series label: [[file, ...] per element]}: the files each counted element
-    is in. Agents, skills and stores have one file each. A tool is a distinct
-    name (as n_tools counts them), in every file that defines or binds it."""
-    tools = collections.defaultdict(set)
+def has_file_dates(recs):
+    """The scan carries `added_at` (from fetch_file_dates annotate)."""
+    return any("added_at" in e for r in recs for e in r["radar_summary"].get("agent_evidence") or [])
+
+
+def element_dates(summary):
+    """{series label: [[added_at, ...] per element]}: when the files holding
+    each counted element were added. Agents, skills and stores have one file
+    each. A tool is a distinct name (as n_tools counts them), in every file that
+    defines or binds it."""
+    tools = collections.defaultdict(list)
     for d in summary.get("tool_definition_sites") or []:
         if d.get("name"):
-            tools[d["name"]].add(d["file"])
+            tools[d["name"]].append(d.get("added_at"))
     for e in summary.get("tool_interaction_evidence") or []:
         if e.get("kind", "").startswith("bind"):
             for name in e.get("tools") or []:
                 if not name.startswith("..."):
-                    tools[name].add(e["file"])
-    return {"Agents": [[e["file"]] for e in summary.get("agent_evidence") or []],
-            "Tools": [sorted(files) for files in tools.values()],
-            "Skills": [[e["file"]] for e in summary.get("skill_evidence") or []],
-            "RAG stores": [[e["file"]] for e in summary.get("store_evidence") or []]}
+                    tools[name].append(e.get("added_at"))
+    return {"Agents": [[e.get("added_at")] for e in summary.get("agent_evidence") or []],
+            "Tools": list(tools.values()),
+            "Skills": [[e.get("added_at")] for e in summary.get("skill_evidence") or []],
+            "RAG stores": [[e.get("added_at")] for e in summary.get("store_evidence") or []]}
 
 
-def cumulative_by_file(recs, created, file_dates, out_dir):
+def cumulative_by_file(recs, created, out_dir):
     points = {label: [] for label, _, _ in SERIES}
     counted = undated = 0
     for r in recs:
-        dates = file_dates.get(r["repo_name"]) or {}
-        for label, elements in element_files(r["radar_summary"]).items():
-            for files in elements:
-                known = [dates[f] for f in files if dates.get(f)]
+        for label, elements in element_dates(r["radar_summary"]).items():
+            for dates in elements:
+                known = [d for d in dates if d]
                 if known:
                     points[label].append((dt.datetime.fromisoformat(min(known)).date(), 1))
                     counted += 1
@@ -234,16 +238,15 @@ SKILL_ORIGINS = [("project", "Project", "#1EAD7A"),
 SKILLS_START = dt.date(2025, 1, 1)  # almost no SKILL.md files are older
 
 
-def skills_by_origin(recs, file_dates, out_dir):
+def skills_by_origin(recs, out_dir):
     """Cumulative skills by the month their SKILL.md was first committed, one
     line per origin."""
     points = {o: [] for o, _, _ in SKILL_ORIGINS}
     undated = 0
     for r in recs:
-        dates = file_dates.get(r["repo_name"]) or {}
         for e in r["radar_summary"].get("skill_evidence") or []:
-            if dates.get(e["file"]):
-                d = max(dt.datetime.fromisoformat(dates[e["file"]]).date(), SKILLS_START)
+            if e.get("added_at"):
+                d = max(dt.datetime.fromisoformat(e["added_at"]).date(), SKILLS_START)
                 points[e["origin"]].append((d, 1))
             else:
                 undated += 1
@@ -379,10 +382,9 @@ def main():
     cumulative(recs, created, out_dir)
     per_repo(recs, out_dir)
     by_year(recs, created, out_dir)
-    if len(sys.argv) > 4:
-        file_dates = json.load(open(sys.argv[4]))
-        cumulative_by_file(recs, created, file_dates, out_dir)
-        skills_by_origin(recs, file_dates, out_dir)
+    if has_file_dates(recs):
+        cumulative_by_file(recs, created, out_dir)
+        skills_by_origin(recs, out_dir)
 
 
 if __name__ == "__main__":

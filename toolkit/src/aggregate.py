@@ -34,9 +34,9 @@ COUNT_FIELDS = ("n_agents", "n_custom_agents", "n_tools", "n_skills", "n_stores"
 RAG_TOOL_FIELDS = ("n_rag_writes", "n_rag_reads", "n_rag_interactions", "n_tool_definitions",
                    "n_tool_interactions", "n_tool_bindings", "n_tool_invocations", "n_mcp_tool_calls")
 SKILL_FIELDS = ("repo_name", "name", "origin", "file", "sha256", "n_repos_same_content",
-                "n_copies_same_content", "n_repos_same_name", "unique")
+                "n_copies_same_content", "n_repos_same_name", "unique", "added_at")
 ELEMENT_FIELDS = ("repo_name", "element", "name", "framework", "backend", "package", "module",
-                  "pattern", "file", "line", "line_content", "params", "store")
+                  "pattern", "file", "line", "line_content", "params", "store", "added_at")
 
 
 def iter_elements(record):
@@ -53,7 +53,7 @@ def iter_elements(record):
                 "package": e.get("package"), "module": e.get("module"), "pattern": e.get("matched"),
                 "file": e.get("file"), "line": e.get("line"), "line_content": e.get("line_content"),
                 "params": json.dumps(e.get("params") or [], ensure_ascii=False),
-                "store": e.get("store"), **extra}
+                "store": e.get("store"), "added_at": e.get("added_at"), **extra}
 
     for s in rs.get("store_evidence", []):
         yield row("rag_store", {**s, "name": s.get("variable"), "store": s.get("id")})
@@ -98,7 +98,7 @@ def skill_rows(records, index):
                    "n_repos_same_content": len(index.repos_by_content.get(sha, ())),
                    "n_copies_same_content": index.copies_by_content[sha],
                    "n_repos_same_name": len(index.repos_by_name.get((e.get("name") or "").lower(), ())),
-                   "unique": index.is_unique(e)}
+                   "unique": index.is_unique(e), "added_at": e.get("added_at")}
 
 
 def skill_totals(records, index):
