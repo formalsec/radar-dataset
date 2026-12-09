@@ -150,6 +150,28 @@
     }
   },
   "rag_store": {
+    "Agno": {
+      "Qdrant(": {
+        "occurrences": 11,
+        "repos": 4
+      },
+      "LanceDb(": {
+        "occurrences": 9,
+        "repos": 4
+      },
+      "PgVector(": {
+        "occurrences": 5,
+        "repos": 5
+      },
+      "Milvus(": {
+        "occurrences": 2,
+        "repos": 1
+      },
+      "ChromaDb(": {
+        "occurrences": 1,
+        "repos": 1
+      }
+    },
     "Chroma": {
       "chromadb.PersistentClient(": {
         "occurrences": 121,
@@ -565,13 +587,13 @@
         "occurrences": 21,
         "repos": 15
       },
+      "VectorStoreIndex.from_vector_store(": {
+        "occurrences": 16,
+        "repos": 10
+      },
       "QdrantVectorStore(": {
         "occurrences": 15,
         "repos": 10
-      },
-      "VectorStoreIndex.from_vector_store(": {
-        "occurrences": 15,
-        "repos": 9
       },
       "ChromaVectorStore(": {
         "occurrences": 9,
@@ -744,6 +766,20 @@
     }
   },
   "rag_write": {
+    "Agno": {
+      ".load(": {
+        "occurrences": 6,
+        "repos": 2
+      },
+      ".add_content(": {
+        "occurrences": 5,
+        "repos": 3
+      },
+      ".insert(": {
+        "occurrences": 2,
+        "repos": 1
+      }
+    },
     "Chroma": {
       ".add(": {
         "occurrences": 68,
@@ -1576,7 +1612,7 @@
         "repos": 167
       },
       "StructuredTool.from_function(": {
-        "occurrences": 345,
+        "occurrences": 346,
         "repos": 36
       },
       "new DynamicStructuredTool(": {
@@ -1616,7 +1652,7 @@
     },
     "MCP SDK": {
       "@mcp.tool": {
-        "occurrences": 2724,
+        "occurrences": 2729,
         "repos": 101
       },
       "registerTool(": {
@@ -1639,6 +1675,10 @@
         "occurrences": 28,
         "repos": 4
       },
+      "TOOL_DEFINITIONS": {
+        "occurrences": 18,
+        "repos": 3
+      },
       "@mcp_server.tool": {
         "occurrences": 14,
         "repos": 2
@@ -1658,10 +1698,6 @@
       "@tiktok.tool": {
         "occurrences": 4,
         "repos": 1
-      },
-      "TOOL_DEFINITIONS": {
-        "occurrences": 3,
-        "repos": 2
       },
       "@order_mcp.tool": {
         "occurrences": 3,
@@ -1940,8 +1976,8 @@
         "repos": 131
       },
       ".call_tool(": {
-        "occurrences": 344,
-        "repos": 138
+        "occurrences": 334,
+        "repos": 137
       }
     }
   }
