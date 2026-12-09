@@ -25,6 +25,7 @@ from collections import Counter
 from pathlib import Path
 
 from .incremental_json import repair_and_load
+from .repo_summary import SKILL_ORIGINS
 from .util import utc_now_compact
 
 COUNT_FIELDS = ("n_agents", "n_custom_agents", "n_tools", "n_skills", "n_stores",
@@ -32,6 +33,8 @@ COUNT_FIELDS = ("n_agents", "n_custom_agents", "n_tools", "n_skills", "n_stores"
 # Per-repo counts for RAG and tools, on top of the original columns.
 RAG_TOOL_FIELDS = ("n_rag_writes", "n_rag_reads", "n_rag_interactions", "n_tool_definitions",
                    "n_tool_interactions", "n_tool_bindings", "n_tool_invocations", "n_mcp_tool_calls")
+SKILL_FIELDS = ("repo_name", "name", "origin", "file", "sha256", "n_repos_same_content",
+                "n_copies_same_content", "n_repos_same_name", "unique")
 ELEMENT_FIELDS = ("repo_name", "element", "name", "framework", "backend", "package", "module",
                   "pattern", "file", "line", "line_content", "params", "store")
 
@@ -60,6 +63,61 @@ def iter_elements(record):
         yield row("tool_definition", e)
     for e in rs.get("tool_interaction_evidence", []):
         yield row(f"tool_{e['kind']}", {**e, "name": ", ".join(e.get("tools") or []) or e.get("name")})
+
+
+class SkillIndex:
+    """Across the counted repos: which repos (and how many copies) have each
+    skill content (sha256 of the normalized SKILL.md), and which repos have
+    a skill with each name (case-insensitive)."""
+
+    def __init__(self, records):
+        self.repos_by_content = {}
+        self.copies_by_content = Counter()
+        self.repos_by_name = {}
+        for record in records:
+            for e in record["radar_summary"].get("skill_evidence") or []:
+                self.repos_by_content.setdefault(e.get("sha256"), set()).add(record["repo_name"])
+                self.copies_by_content[e.get("sha256")] += 1
+                if e.get("name"):
+                    self.repos_by_name.setdefault(e["name"].lower(), set()).add(record["repo_name"])
+
+    def is_unique(self, e):
+        """The content appears in no other repository (copies inside the same
+        repo, e.g. .claude/skills and .agents/skills, don't count)."""
+        return len(self.repos_by_content.get(e.get("sha256"), ())) == 1
+
+
+def skill_rows(records, index):
+    """One row per skill (SKILL.md), with how widely its content and its name
+    are shared across the counted repos."""
+    for record in records:
+        for e in record["radar_summary"].get("skill_evidence") or []:
+            sha = e.get("sha256")
+            yield {"repo_name": record["repo_name"], "name": e.get("name"), "origin": e.get("origin"),
+                   "file": e.get("file"), "sha256": sha,
+                   "n_repos_same_content": len(index.repos_by_content.get(sha, ())),
+                   "n_copies_same_content": index.copies_by_content[sha],
+                   "n_repos_same_name": len(index.repos_by_name.get((e.get("name") or "").lower(), ())),
+                   "unique": index.is_unique(e)}
+
+
+def skill_totals(records, index):
+    skills = [e for r in records for e in r["radar_summary"].get("skill_evidence") or []]
+    shared = sorted(((len(repos), sha) for sha, repos in index.repos_by_content.items() if len(repos) > 1),
+                    reverse=True)
+    names = {}
+    for e in skills:
+        names.setdefault(e.get("sha256"), Counter())[e.get("name")] += 1
+    return {
+        **{f"total_n_skills_{origin}": sum(1 for e in skills if e.get("origin") == origin)
+           for origin in SKILL_ORIGINS},
+        "total_n_distinct_skill_contents": len(index.repos_by_content),
+        "total_n_skills_unique": sum(1 for e in skills if index.is_unique(e)),
+        "total_n_skills_shared": sum(1 for e in skills if not index.is_unique(e)),
+        "n_skill_contents_shared": len(shared),
+        "most_shared_skills": [{"name": names[sha].most_common(1)[0][0], "sha256": sha, "n_repos": n}
+                               for n, sha in shared[:25]],
+    }
 
 
 def api_catalogue(records):
@@ -123,6 +181,8 @@ def parse_args():
                     help="write one row per identified RAG/tool element with its evidence (see iter_elements)")
     ap.add_argument("--api-json", default=f"toolkit/output/aggregate_results/api_catalogue_{output_timestamp}.json",
                     help="write, per element type and framework, the APIs (patterns) used and in how many repos")
+    ap.add_argument("--skills-csv", default=f"toolkit/output/aggregate_results/skills_{output_timestamp}.csv",
+                    help="write one row per skill (SKILL.md) with its origin and how many repos share it")
     ap.add_argument("--top", type=int, default=20, help="how many repos to print, ranked by n_agents (default 20)")
     ap.add_argument("--repos", default=None,
                     help="only count repositories listed in this file: a URL list, a manifest, or a "
@@ -160,12 +220,14 @@ def select_records(records, repos_path=None, require_instantiation=False):
 
 
 REPO_FIELDS = ("repo_name", "repo_url", "stars", "n_agents", "n_custom_agents", "n_tools", "n_skills",
+               *(f"n_skills_{origin}" for origin in SKILL_ORIGINS), "n_distinct_skills", "n_skills_unique",
                "n_tool_definition_markers", "has_rag", "n_stores", *RAG_TOOL_FIELDS,
                "passes_instantiation_filter")
 
 
-def repo_rows(scanned):
+def repo_rows(scanned, skill_index=None):
     """One row per scanned repo (the per-repo CSV), most agents first."""
+    skill_index = skill_index or SkillIndex(scanned)
     rows = []
     for r in scanned:
         rs = r["radar_summary"]
@@ -177,6 +239,9 @@ def repo_rows(scanned):
             "n_custom_agents": rs.get("n_custom_agents", 0),
             "n_tools": rs.get("n_tools", 0),
             "n_skills": rs.get("n_skills", 0),
+            **{f"n_skills_{origin}": rs.get(f"n_skills_{origin}", 0) for origin in SKILL_ORIGINS},
+            "n_distinct_skills": rs.get("n_distinct_skills", 0),
+            "n_skills_unique": sum(1 for e in rs.get("skill_evidence") or [] if skill_index.is_unique(e)),
             "n_tool_definition_markers": rs.get("n_tool_definition_markers", 0),
             "has_rag": rs.get("has_rag", False),
             "n_stores": rs.get("n_stores", 0),
@@ -187,7 +252,7 @@ def repo_rows(scanned):
     return rows
 
 
-def corpus_totals(rows, *, n_in_file, n_counted, n_not_instantiating, n_failed):
+def corpus_totals(rows, *, n_in_file, n_counted, n_not_instantiating, n_failed, skills=None):
     """The totals JSON: corpus totals plus, per count, how many repos have each value."""
     return {
         "repos_in_file": n_in_file,
@@ -199,6 +264,7 @@ def corpus_totals(rows, *, n_in_file, n_counted, n_not_instantiating, n_failed):
         "total_n_custom_agents": sum(x["n_custom_agents"] for x in rows),
         "total_n_tools": sum(x["n_tools"] for x in rows),
         "total_n_skills": sum(x["n_skills"] for x in rows),
+        **(skills or {}),
         "repos_with_at_least_1_agent": sum(1 for x in rows if x["n_agents"] > 0),
         "repos_with_at_least_1_tool": sum(1 for x in rows if x["n_tools"] > 0),
         "repos_with_at_least_1_skill": sum(1 for x in rows if x["n_skills"] > 0),
@@ -233,6 +299,10 @@ def print_report(rows, totals, failed, top):
     print(f"total n_custom_agents:        {totals['total_n_custom_agents']}")
     print(f"total n_tools:                {totals['total_n_tools']}")
     print(f"total n_skills:               {totals['total_n_skills']}")
+    if "total_n_skills_unique" in totals:
+        print(f"  by origin:                  " + ", ".join(
+            f"{o} {totals[f'total_n_skills_{o}']}" for o in SKILL_ORIGINS))
+        print(f"  unique / shared:            {totals['total_n_skills_unique']} / {totals['total_n_skills_shared']}")
     print(f"repos with >=1 agent:         {totals['repos_with_at_least_1_agent']}")
     print(f"repos with >=1 tool:          {totals['repos_with_at_least_1_tool']}")
     print(f"repos with >=1 skill:         {totals['repos_with_at_least_1_skill']}")
@@ -268,9 +338,11 @@ def main():
     scanned = [r for r in records if r.get("status") == "scanned" and r.get("radar_summary")]
     failed = [r for r in records if r.get("status") != "scanned"]
 
-    rows = repo_rows(scanned)
+    skill_index = SkillIndex(scanned)
+    rows = repo_rows(scanned, skill_index)
     totals = corpus_totals(rows, n_in_file=n_in_file, n_counted=len(records),
-                           n_not_instantiating=n_not_instantiating, n_failed=len(failed))
+                           n_not_instantiating=n_not_instantiating, n_failed=len(failed),
+                           skills=skill_totals(scanned, skill_index))
     print_report(rows, totals, failed, args.top)
 
     if args.csv:
@@ -282,6 +354,9 @@ def main():
     if args.elements_csv:
         n = write_csv(args.elements_csv, ELEMENT_FIELDS, (e for r in scanned for e in iter_elements(r)))
         print(f"Wrote {n} RAG/tool elements to {args.elements_csv}")
+    if args.skills_csv:
+        n = write_csv(args.skills_csv, SKILL_FIELDS, skill_rows(scanned, skill_index))
+        print(f"Wrote {n} skills to {args.skills_csv}")
     if args.api_json:
         write_json(args.api_json, api_catalogue(scanned), ensure_ascii=False)
         print(f"Wrote the API catalogue to {args.api_json}")

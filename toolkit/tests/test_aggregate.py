@@ -131,6 +131,42 @@ class CountsTest(unittest.TestCase):
         self.assertEqual(set(totals["distributions"]), set(aggregate.COUNT_FIELDS))
 
 
+def _skill(name, sha, origin="project"):
+    return {"name": name, "sha256": sha, "origin": origin, "file": f"skills/{name}/SKILL.md"}
+
+
+SKILL_REPOS = [
+    {"repo_name": "a/one", "radar_summary": {"skill_evidence": [
+        _skill("pdf", "s1"), _skill("pdf", "s1", "coding_assistant"), _skill("mine", "s2")]}},
+    {"repo_name": "b/two", "radar_summary": {"skill_evidence": [_skill("pdf", "s1"), _skill("PDF", "s3")]}},
+]
+
+
+class SkillsTest(unittest.TestCase):
+    def setUp(self):
+        self.index = aggregate.SkillIndex(SKILL_REPOS)
+
+    def test_rows_count_repos_sharing_content_and_name(self):
+        rows = list(aggregate.skill_rows(SKILL_REPOS, self.index))
+        self.assertEqual(set(rows[0]), set(aggregate.SKILL_FIELDS))
+        by = {(r["repo_name"], r["sha256"]): r for r in rows}
+        self.assertEqual(by[("a/one", "s1")]["n_repos_same_content"], 2)
+        self.assertEqual(by[("a/one", "s1")]["n_copies_same_content"], 3)
+        self.assertEqual(by[("a/one", "s1")]["n_repos_same_name"], 2)  # "pdf" and "PDF"
+        self.assertFalse(by[("a/one", "s1")]["unique"])
+        self.assertTrue(by[("a/one", "s2")]["unique"])
+        self.assertTrue(by[("b/two", "s3")]["unique"])  # same name, different content
+
+    def test_totals(self):
+        t = aggregate.skill_totals(SKILL_REPOS, self.index)
+        self.assertEqual(t["total_n_skills_project"], 4)
+        self.assertEqual(t["total_n_skills_coding_assistant"], 1)
+        self.assertEqual(t["total_n_distinct_skill_contents"], 3)
+        self.assertEqual(t["total_n_skills_unique"], 2)
+        self.assertEqual(t["total_n_skills_shared"], 3)
+        self.assertEqual(t["most_shared_skills"], [{"name": "pdf", "sha256": "s1", "n_repos": 2}])
+
+
 class ElementsTest(unittest.TestCase):
     def test_one_row_per_element(self):
         rows = list(aggregate.iter_elements(RAG_REPO))

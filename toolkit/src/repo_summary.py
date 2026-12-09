@@ -10,6 +10,7 @@ its radar_summary (the counts in the paper).
         rag_summary()          stores, writes, reads, which agents use which store
 """
 
+from collections import Counter
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -237,10 +238,21 @@ def tools_summary(repo):
     }
 
 
+SKILL_ORIGINS = ("project", "coding_assistant", "docs")
+
+
 def skills_summary(repo):
-    """One skill per eligible SKILL.md path, including mirrored copies."""
+    """One skill per eligible SKILL.md path, including mirrored copies.
+    n_skills_<origin> split them by origin (skills.skill_origin), and
+    n_distinct_skills counts distinct contents (a skill mirrored in
+    .claude/skills and .agents/skills is one). Whether a skill also appears
+    in other repositories is a corpus-level question: aggregate.skill_rows."""
     skill_evidence = [f for f in repo.findings if f["type"] == "skill"]
-    return {"n_skills": len(skill_evidence), "skill_evidence": skill_evidence}
+    origins = Counter(f.get("origin") for f in skill_evidence)
+    return {"n_skills": len(skill_evidence),
+            **{f"n_skills_{origin}": origins[origin] for origin in SKILL_ORIGINS},
+            "n_distinct_skills": len({f.get("sha256") for f in skill_evidence}),
+            "skill_evidence": skill_evidence}
 
 
 def rag_summary(repo):

@@ -16,6 +16,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 from matplotlib.ticker import PercentFormatter
 
+from toolkit.src.aggregate import SkillIndex
 from toolkit.src.incremental_json import repair_and_load
 
 INK = "#1A1A1A"        # primary text
@@ -27,6 +28,9 @@ AGENT = "#2B78D7"      # agent accent (same blue as make_adoption_figures.py)
 READ = "#0072B2"       # reads
 WRITE = "#D55E00"      # writes
 NEUTRAL = "#B4B4AE"    # de-emphasised (unused)
+SKILL = "#1EAD7A"      # skill accent (same green as make_adoption_figures.py)
+# ordinal green ramp, most shared -> unique (validated: one hue, light end >= 2:1)
+SKILL_SHARED = ("#0B5E40", "#1EAD7A", "#5FC29B")
 
 plt.rcParams.update({
     "font.size": 13, "axes.edgecolor": MUTED, "text.color": INK,
@@ -104,6 +108,82 @@ def top_counter(counter, n=12, other_label="Other"):
     if tail:
         head.append((other_label, tail))
     return head
+
+
+def skill_sharing(e, index):
+    """How far a skill is shared: 'copied' (the same content is in another
+    repo), 'same_name' (another repo has a skill with this name but different
+    content, often an edited copy) or 'unique'."""
+    if not index.is_unique(e):
+        return "copied"
+    if len(index.repos_by_name.get((e.get("name") or "").lower(), ())) > 1:
+        return "same_name"
+    return "unique"
+
+
+def skill_charts(rows, out_dir):
+    index = SkillIndex(rows)
+    skills = [(r["repo_name"], e) for r in rows for e in r["radar_summary"].get("skill_evidence") or []]
+    n_repos = len({name for name, _ in skills})
+
+    # ---- Skills by origin, split by how far they are shared ----------------
+    origins = [("project", "Project"), ("coding_assistant", "Coding assistant"), ("docs", "Docs / website")]
+    levels = [("copied", "Same content in another repo", SKILL_SHARED[0]),
+              ("same_name", "Same name, different content", SKILL_SHARED[1]),
+              ("unique", "Unique", SKILL_SHARED[2])]
+    counts = {o: collections.Counter() for o, _ in origins}
+    repos = {o: set() for o, _ in origins}
+    for repo, e in skills:
+        counts[e["origin"]][skill_sharing(e, index)] += 1
+        repos[e["origin"]].add(repo)
+    fig, ax = new_ax(h=3.6, w=10,
+                     title="Skills by origin and how often they are shared",
+                     subtitle=f"{len(skills):,} SKILL.md files in {n_repos:,} repositories, "
+                              f"{len(index.repos_by_content):,} different contents")
+    y = list(range(len(origins)))
+    left = [0.0] * len(origins)
+    for key, label, color in levels:
+        shares = [counts[o][key] / max(1, sum(counts[o].values())) for o, _ in origins]
+        bars = ax.barh(y, shares, left=left, color=color, height=0.62, zorder=3, label=label,
+                       edgecolor="white", linewidth=2)
+        for b, sh, o in zip(bars, shares, origins):
+            if sh >= 0.05:
+                ax.annotate(f"{sh:.0%}", xy=(b.get_x() + b.get_width() / 2, b.get_y() + b.get_height() / 2),
+                            ha="center", va="center", fontsize=10, fontweight="bold",
+                            color="white" if key != "unique" else INK)
+        left = [l + s for l, s in zip(left, shares)]
+    ax.set_yticks(y)
+    ax.set_yticklabels([f"{label}\n{sum(counts[o].values()):,} skills · {len(repos[o]):,} repos"
+                        for o, label in origins], color=INK, fontsize=11)
+    ax.invert_yaxis()
+    ax.set_xlim(0, 1)
+    ax.xaxis.set_major_formatter(PercentFormatter(1.0))
+    ax.xaxis.grid(True, color=GRID, zorder=0); ax.set_axisbelow(True); ax.tick_params(length=0)
+    ax.set_xlabel("share of the skills with that origin", color=MUTED, fontsize=11)
+    ax.legend(frameon=False, ncol=3, fontsize=10, loc="upper left", bbox_to_anchor=(0, -0.22))
+    save(fig, out_dir, "skill_origins.png")
+
+    # ---- The skill contents found in the most repositories -----------------
+    top = sorted(((len(r), sha) for sha, r in index.repos_by_content.items() if len(r) > 1),
+                 key=lambda t: (-t[0], t[1]))[:15]
+    names = {}
+    for _, e in skills:
+        names.setdefault(e["sha256"], collections.Counter())[e.get("name") or "?"] += 1
+    labels, seen = [], collections.Counter()
+    for _, sha in top:
+        name = names[sha].most_common(1)[0][0]
+        seen[name] += 1
+        labels.append(name if seen[name] == 1 else f"{name} (version {seen[name]})")
+    n_shared = sum(1 for r in index.repos_by_content.values() if len(r) > 1)
+    fig, ax = new_ax(h=0.42 * len(labels) + 1.6,
+                     title="Skills copied into the most repositories",
+                     subtitle=f"identical SKILL.md content; {n_shared:,} of the "
+                              f"{len(index.repos_by_content):,} contents are in more than one repository")
+    hbar(ax, labels, [n for n, _ in top], SKILL,
+         notes=[f"{index.copies_by_content[sha]:,} files" for _, sha in top])
+    ax.set_xlabel("repositories with this exact skill", color=MUTED, fontsize=11)
+    ax.xaxis.get_major_locator().set_params(integer=True)
+    save(fig, out_dir, "most_shared_skills.png")
 
 
 def main():
@@ -248,6 +328,8 @@ def main():
     hbar(ax, labels, vals, TOOL)
     ax.set_xlabel("interactions", color=MUTED, fontsize=11)
     save(fig, out_dir, "tool_interaction_kinds.png")
+
+    skill_charts(rows, out_dir)
 
     # ---- 6. Per-repo adoption ----------------------------------------------
     adopt = [

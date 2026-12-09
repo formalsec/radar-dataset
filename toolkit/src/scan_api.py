@@ -43,6 +43,7 @@ from . import js_ast
 from .github_fetcher import GitHubClient, GITHUB_API, _parse_owner_repo
 from .incremental_json import IncrementalJSONArrayWriter, already_processed_keys
 from .detector import PatternDetector, EXTENSION_LANGUAGE_MAP
+from .skills import skill_finding
 from .repo_summary import _store_id, merge_file_results, other_findings, python_module_keys, summarize
 from .util import RunMetadata, timestamped_results_path, utc_now_iso
 
@@ -100,6 +101,11 @@ def iter_tarball_source_files(tar_bytes):
 
             suffix = Path(rel).suffix.lower()
             is_relevant = suffix in RELEVANT_EXTENSIONS
+            if not is_relevant and Path(rel).name == "SKILL.md":
+                f = tar.extractfile(member)
+                text = f.read().decode("utf-8", errors="replace") if f is not None else None
+                yield rel, text, member.size, False  # read for skills.skill_finding, not analysed
+                continue
             if not is_relevant:
                 yield rel, None, member.size, False
                 continue
@@ -202,11 +208,7 @@ def scan_tarball(detector, tar_bytes):
         if (Path(rel).name == "SKILL.md" and rel not in seen_skill_files
                 and size_bytes <= detector.max_file_size_bytes):
             seen_skill_files.add(rel)
-            skill_findings.append({
-                "type": "skill", "name": Path(rel).parent.name or None,
-                "framework": None, "matched": "SKILL.md", "source": "file",
-                "file": rel, "line": 1,
-            })
+            skill_findings.append(skill_finding(rel, text))
         if not is_relevant or text is None:
             continue
 

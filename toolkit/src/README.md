@@ -62,7 +62,7 @@ python -m toolkit.src.aggregate toolkit/output/scan_results/<scan-file>.json
 |---|---|
 | `--repos FILE` | Count only the repositories listed in `FILE`, i.e. the ones that survived the earlier filters. Accepts a text file of URLs, a JSON list, a manifest such as `dataset/all_repos.json`, or a classifier output, of which only the `app` entries are kept |
 | `--require-instantiation` | Count only repositories whose code calls a tracked framework (see `framework_usage` below) |
-| `--csv PATH`, `--totals-json PATH` | Output paths; default to timestamped files under `output/aggregate_results/` |
+| `--csv PATH`, `--totals-json PATH`, `--elements-csv PATH`, `--api-json PATH`, `--skills-csv PATH` | Output paths; default to timestamped files under `output/aggregate_results/` |
 | `--top N` | Number of repositories printed to the terminal |
 
 ### `src/__init__.py`
@@ -96,6 +96,14 @@ Every confirmed element is listed once, in `radar_summary`, with its evidence: `
 
 Important `radar_summary` fields include agent counts and evidence, tool counts and evidence, skill counts, confirmed tool definitions, RAG presence, shared stores, RAG readers/writers, and unsanitized writes.
 
+Skills are the `SKILL.md` files (`skills.py`, terms in `patterns/terms/skills.toml`). Each entry in `skill_evidence` has:
+
+- `name`: the front matter's `name:`, else the skill's folder (a version folder such as `1.0.0/` is skipped).
+- `origin`: `coding_assistant` under a hidden directory (`.claude/`, `.agents/`, `.cursor/`, `.github/`, ...), i.e. a skill for the developers' coding assistant rather than the application. `docs` under a documentation or website directory (`docs/`, `website/`, ...), usually a catalogue. `project` anywhere else: a skill the project ships or loads.
+- `sha256`: a hash of the content, after normalizing line endings, trailing spaces and surrounding blank lines, so identical copies have the same hash.
+
+`n_skills_project`, `n_skills_coding_assistant` and `n_skills_docs` split `n_skills` by origin, and `n_distinct_skills` counts distinct contents in the repository (a skill mirrored in `.claude/skills` and `.agents/skills` is one). Whether a skill also appears in other repositories is computed across the corpus by `aggregate.py` (`skills*.csv` below).
+
 A LangGraph graph is one agent: its `StateGraph(...)` / `MessageGraph(...)` call, or its `.compile()` when the graph was built elsewhere (`graph_classes`, `graph_builder_methods` and `graph_package_prefix` in `patterns/terms/agents.toml`). `x.compile()` counts only when `x` is a graph variable, a builder chain (`builder.add_node(...).compile()`), or any variable in a file that imports a LangGraph package; `re.compile`, `torch.compile`, SQLAlchemy and other `.compile(` calls are not agents. In JS/TS the file must import LangGraph or a `StateGraph`. Compiles the scanner cannot tie to a `StateGraph` are reported under the `Graph Compile` framework.
 
 Stores are reported per instance:
@@ -128,10 +136,11 @@ Files ending in `.meta.json` contain provenance and progress information such as
 
 ### `output/aggregate_results/`
 
-Contains summaries created by `aggregate.py`. The committed `s2_v5*` files are built from `s2_v5_merged.json.gz` without `--require-instantiation`; `output/figures/` holds the charts `analysis/make_figures.py` and `analysis/make_adoption_figures.py` make from the same scan (the latter also needs the repositories' creation dates, from `analysis/fetch_created.py`).
+Contains summaries created by `aggregate.py`. The committed `s2_v5*` files are built from `s2_v5_merged.json.gz` without `--require-instantiation`; `output/figures/` holds the charts `analysis/make_figures.py` and `analysis/make_adoption_figures.py` make from the same scan (the latter also needs the repositories' creation dates, from `analysis/fetch_created.py`, and, for the charts dated by when each element's file was added, `analysis/fetch_file_dates.py`, which reads each repository's git history from a partial clone). The skill charts are `skill_origins.png` (skills by origin, split into identical copies, same name with different content, and unique), `most_shared_skills.png` (the SKILL.md contents found in the most repositories) and `skills_by_origin_by_file.png` (skills over time by origin, dated by their SKILL.md).
 
-- `app_corpus_totals*.json`: corpus-wide totals for scanned/failed repositories, agents, tools, skills, stores, RAG repositories, and related counts, plus `distributions` (for each count, how many repositories have each value), ready for histograms.
-- `out*.csv`: one row per counted repository with `repo_name`, `repo_url`, `stars`, `n_agents`, `n_custom_agents`, `n_tools`, `n_skills`, `n_tool_definition_markers`, `has_rag`, `n_stores`, the RAG and tool interaction counts (`n_rag_writes`, `n_rag_reads`, `n_rag_interactions`, `n_tool_definitions`, `n_tool_interactions`, `n_tool_bindings`, `n_tool_invocations`, `n_mcp_tool_calls`), and `passes_instantiation_filter`. This is the file to build per-repository charts from.
+- `app_corpus_totals*.json`: corpus-wide totals for scanned/failed repositories, agents, tools, skills, stores, RAG repositories, and related counts (for skills also the totals by origin, `total_n_distinct_skill_contents`, `total_n_skills_unique`, `total_n_skills_shared` and the `most_shared_skills`), plus `distributions` (for each count, how many repositories have each value), ready for histograms.
+- `out*.csv`: one row per counted repository with `repo_name`, `repo_url`, `stars`, `n_agents`, `n_custom_agents`, `n_tools`, `n_skills`, `n_skills_project`, `n_skills_coding_assistant`, `n_skills_docs`, `n_distinct_skills`, `n_skills_unique` (skills whose content is in no other repository), `n_tool_definition_markers`, `has_rag`, `n_stores`, the RAG and tool interaction counts (`n_rag_writes`, `n_rag_reads`, `n_rag_interactions`, `n_tool_definitions`, `n_tool_interactions`, `n_tool_bindings`, `n_tool_invocations`, `n_mcp_tool_calls`), and `passes_instantiation_filter`. This is the file to build per-repository charts from.
+- `skills*.csv`: one row per skill with `repo_name`, `name`, `origin`, `file`, `sha256`, `n_repos_same_content` (repositories with an identical copy, this one included), `n_copies_same_content` (all copies, also within a repository), `n_repos_same_name` (case-insensitive) and `unique` (no other repository has the same content).
 - `elements*.csv`: one row per identified RAG/tool element (`rag_store`, `rag_write`, `rag_read`, `tool_definition`, `tool_bind_agent`, `tool_bind_model`, `tool_invoke`, `tool_mcp_call`) with its evidence: line of code, file, line, package, module, framework, backend, pattern and parameters (a JSON array).
 - `api_catalogue*.json`: for each element type and framework, the APIs (patterns) used, with the number of occurrences and of repositories.
 

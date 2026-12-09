@@ -39,6 +39,7 @@ toolkit/output/aggregate_results/*
 !toolkit/output/aggregate_results/s2_v5_totals.json
 !toolkit/output/aggregate_results/s2_v5_elements.csv
 !toolkit/output/aggregate_results/s2_v5_api_catalogue.json
+!toolkit/output/aggregate_results/s2_v5_skills.csv
 toolkit/src/results/*
 
 # Generated manifests and temporary data
