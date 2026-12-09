@@ -23,6 +23,7 @@ MUTED = "#6B6B6B"      # secondary text
 GRID = "#E3E3E0"       # recessive grid
 RAG = "#009E73"        # RAG accent (green)
 TOOL = "#0072B2"       # tool accent (blue)
+AGENT = "#2B78D7"      # agent accent (same blue as make_adoption_figures.py)
 READ = "#0072B2"       # reads
 WRITE = "#D55E00"      # writes
 NEUTRAL = "#B4B4AE"    # de-emphasised (unused)
@@ -62,8 +63,9 @@ def save(fig, out_dir, name):
     print("wrote", path)
 
 
-def hbar(ax, labels, values, color, unit="", muted_mask=None):
-    """Horizontal bars, largest at top, value labels at the end."""
+def hbar(ax, labels, values, color, unit="", muted_mask=None, notes=None):
+    """Horizontal bars, largest at top, value labels at the end (plus an
+    optional muted note per bar, e.g. how many repositories)."""
     y = range(len(labels))
     colors = [color] * len(labels)
     if muted_mask:
@@ -76,12 +78,21 @@ def hbar(ax, labels, values, color, unit="", muted_mask=None):
     ax.set_axisbelow(True)
     ax.tick_params(length=0)
     span = max(values) if values else 1
-    for b, v in zip(bars, values):
-        ax.annotate(f"{v:,}{unit}", xy=(b.get_width(), b.get_y() + b.get_height() / 2),
-                    xytext=(4, 0), textcoords="offset points", va="center", ha="left",
-                    fontsize=11, color=INK, fontweight="bold")
-    ax.set_xlim(0, span * 1.12)
+    for i, (b, v) in enumerate(zip(bars, values)):
+        ann = ax.annotate(f"{v:,}{unit}", xy=(b.get_width(), b.get_y() + b.get_height() / 2),
+                          xytext=(4, 0), textcoords="offset points", va="center", ha="left",
+                          fontsize=11, color=INK, fontweight="bold")
+        if notes:
+            ax.annotate(f"  {notes[i]}", xycoords=ann, xy=(1, 0.5), va="center", ha="left",
+                        fontsize=10, color=MUTED)
+    ax.set_xlim(0, span * (1.3 if notes else 1.12))
     return bars
+
+
+def _repos_note(names):
+    if not names:
+        return ""
+    return f"{len(names):,} repo" + ("" if len(names) == 1 else "s")
 
 
 def top_counter(counter, n=12, other_label="Other"):
@@ -182,6 +193,45 @@ def main():
          muted_mask=[k == "Unattributed" for k in labels])
     ax.set_xlabel("tool definitions", color=MUTED, fontsize=11)
     save(fig, out_dir, "tool_definition_frameworks.png")
+
+    # ---- 4b. Agents by framework --------------------------------------------
+    # "Graph Compile" is a `.compile()` on a LangGraph graph built in another
+    # file, so its framework is not confirmed by the file's own imports.
+    rename = {"Graph Compile": "LangGraph (unconfirmed)", "Custom": "Custom new Agent()"}
+    c, repos = collections.Counter(), collections.defaultdict(set)
+    for r in rows:
+        for a in r["radar_summary"]["agent_evidence"]:
+            fw = rename.get(a["framework"], a["framework"])
+            c[fw] += 1
+            repos[fw].add(r["repo_name"])
+    items = top_counter(c, n=14)
+    labels = [k for k, _ in items]
+    n_repos = len({r["repo_name"] for r in rows if r["radar_summary"]["agent_evidence"]})
+    fig, ax = new_ax(h=0.45 * len(labels) + 1.6,
+                     title="Agents by framework",
+                     subtitle=f"{sum(c.values()):,} agents in {n_repos:,} of the {N:,} scanned repositories")
+    hbar(ax, labels, [v for _, v in items], AGENT,
+         muted_mask=[k in ("Other", "LangGraph (unconfirmed)") for k in labels],
+         notes=[_repos_note(repos.get(k)) for k in labels])
+    ax.set_xlabel("agents", color=MUTED, fontsize=11)
+    save(fig, out_dir, "agent_frameworks.png")
+
+    # ---- 4c. Custom (hand-rolled) agents by SDK ----------------------------
+    c, repos = collections.Counter(), collections.defaultdict(set)
+    for r in rows:
+        for a in r["radar_summary"]["custom_agent_evidence"]:
+            c[a["framework"]] += 1
+            repos[a["framework"]].add(r["repo_name"])
+    items = top_counter(c, n=8)
+    labels = [k for k, _ in items]
+    fig, ax = new_ax(h=0.5 * len(labels) + 1.8,
+                     title="Hand-rolled agents by LLM SDK",
+                     subtitle=f"{sum(c.values()):,} tool-calling loops written without an agent framework, "
+                              f"in {len({n for v in repos.values() for n in v}):,} repositories")
+    hbar(ax, labels, [v for _, v in items], AGENT,
+         notes=[_repos_note(repos.get(k)) for k in labels])
+    ax.set_xlabel("hand-rolled agents", color=MUTED, fontsize=11)
+    save(fig, out_dir, "custom_agent_sdks.png")
 
     # ---- 5. Tool interactions by kind ---------------------------------------
     kinds = collections.Counter()

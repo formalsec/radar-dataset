@@ -16,11 +16,16 @@ _STORE_INTEGRATION_MODULE_RE = re.compile(RAG["integration_module_regex"])  # pa
 _STORE_INTEGRATION_PACKAGE_RE = re.compile(RAG["integration_package_regex"])  # patterns/terms/rag.toml
 _STORE_CLASS_SUFFIXES = tuple(RAG["store_class_suffixes"])  # patterns/terms/rag.toml
 _STORE_CLASSMETHODS = set(RAG["store_classmethods"])  # patterns/terms/rag.toml
+_AGNO_VECTORDB_MODULE_RE = re.compile(RAG["agno_vectordb_module_regex"])  # patterns/terms/rag.toml
+KNOWLEDGE_MODULES = tuple(RAG["knowledge_modules"])  # patterns/terms/rag.toml
+KNOWLEDGE_STORE_KWARGS = set(RAG["knowledge_store_kwargs"])  # patterns/terms/rag.toml
 
 
 def integration_store(module, class_name, method, framework):
     """-> (framework, backend) when `module.class_name[.method](` creates a
     vector store through a framework integration, else None."""
+    if framework == "Agno" and class_name and class_name[0].isupper() and method is None:
+        return (framework, class_name) if _AGNO_VECTORDB_MODULE_RE.search(module or "") else None
     if framework not in ("LangChain", "LangGraph", "LlamaIndex") or not class_name or not class_name[0].isupper():
         return None
     if method is not None and method not in _STORE_CLASSMETHODS:

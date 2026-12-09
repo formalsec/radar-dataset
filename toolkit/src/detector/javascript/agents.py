@@ -1,5 +1,7 @@
 """Agents in JS/TS (tree-sitter): creations, executors around them, calls on agents."""
 
+from functools import cached_property
+
 from ... import js_ast
 from .agent_tables import (
     UNDICI_AGENT_OPTION_KEYS,
@@ -122,13 +124,22 @@ class JavaScriptAgents:
     Mixed into JavaScriptFileAnalysis; reads and writes its state (see
     JavaScriptFileAnalysis.__init__)."""
 
+    @cached_property
+    def _imports_graph(self):
+        """The file imports LangGraph, or some `StateGraph` (a project's own
+        graph runtime). Without either, `.addNode(` / `.compile(` belong to
+        something else (MathJax, a DOM tree, ...)."""
+        return any("langgraph" in (binding.module or "") or name.endswith("StateGraph")
+                   for name, binding in self.aliases.items())
+
     def _match_agent_creation(self, call):
         framework = call.binding[0]
         agent_framework = (self._match(self.agent_creation, "agent_creation", framework, call.call_text,
                                        call.canonical_text) if self.agent_creation else None)
         if agent_framework == "MCP SDK":
             agent_framework = None  # new McpServer( is a tool server, not an agent
-        if agent_framework == "Graph Compile" and not _js_is_graph_compile(call.callee, self.graph_vars):
+        if agent_framework == "Graph Compile" and not (
+                self._imports_graph and _js_is_graph_compile(call.callee, self.graph_vars)):
             agent_framework = None  # `.compile(` on something that isn't a graph (regex, templates, ...)
         if agent_framework is None and call.is_new and _js_is_custom_agent(call.node, call.callee, self.aliases):
             agent_framework = "Custom"

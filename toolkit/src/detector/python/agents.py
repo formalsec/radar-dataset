@@ -1,6 +1,8 @@
 """Agents in Python: creations, executors/wrappers around them, calls on agents."""
 
 import ast
+import re
+from functools import cached_property
 
 from ..patterns import (
     match_constructor_text,
@@ -22,42 +24,24 @@ from ..shared.agents import (
 from ..terms import AGENTS
 
 
-_NON_AGENT_COMPILE_MODULES = set(AGENTS["python"]["non_agent_compile_modules"])  # patterns/terms/agents.toml
+_GRAPH_CLASSES = tuple(AGENTS["python"]["graph_classes"])  # patterns/terms/agents.toml
+_GRAPH_BUILDER_METHODS = set(AGENTS["python"]["graph_builder_methods"])  # patterns/terms/agents.toml
 
 
-def _is_non_agent_compile_call(func_node, import_aliases):
-    """True when `func_node` -- the callee expression of an agent_creation
-    candidate call -- contains a `<module>.compile(` on a module in
-    _NON_AGENT_COMPILE_MODULES anywhere in it, e.g. `re.compile(...)`.
+_GRAPH_PACKAGE_PREFIX = AGENTS["python"]["graph_package_prefix"]  # patterns/terms/agents.toml
+_COMPILE_CALL_RE = re.compile(r"compile\s*\(")  # also `re_compile(`, `x.compile().with_config(`
 
-    Needed because the generic "Graph Compile" agent_creation pattern is a
-    bare `\\.compile\\s*\\(` matched against the callee's full unparsed
-    text (call_text), meant for LangGraph's `workflow.compile()` but
-    textually indistinguishable from any other object's `.compile(`
-    method -- including one nested inside a larger expression, e.g.
-    `re.compile(...).match(` or `self._app.action(re.compile(...))(`,
-    where the OUTER call is `.match(`/`self._app.action(...)(` but the
-    substring match still fires because `match_constructor_text` searches
-    the whole call_text, not just the outermost identifier. Walking the
-    same func_node subtree here (instead of only its outermost attribute)
-    mirrors that substring behavior so the exclusion actually cancels it.
 
-    Confirmed as a real, severe false-positive source by testing against
-    NousResearch/hermes-agent: 903 of 909 "agents" detected there were
-    plain `re.compile(...)` calls, plus 2 more from the nested shapes
-    above. Not specific to that repo -- any Python file that imports `re`
-    and calls `re.compile()` (nearly all of them) hits this.
-    """
-    for node in ast.walk(func_node):
-        if not (isinstance(node, ast.Attribute) and node.attr == "compile"):
-            continue
-        base = node.value
-        if not isinstance(base, ast.Name):
-            continue
-        canonical = import_aliases.get(base.id, base.id)
-        if canonical.split(".")[0] in _NON_AGENT_COMPILE_MODULES:
-            return True
-    return False
+def _root_name(node):
+    while isinstance(node, ast.Attribute):
+        node = node.value
+    return node.id if isinstance(node, ast.Name) else None
+
+
+def _is_graph_class_call(node):
+    func = node.func
+    name = func.attr if isinstance(func, ast.Attribute) else func.id if isinstance(func, ast.Name) else ""
+    return name.endswith(_GRAPH_CLASSES)
 
 
 def _extract_name_kwarg(call_node):
@@ -88,14 +72,67 @@ class PythonAgents:
     Mixed into PythonFileAnalysis; reads and writes its state (see
     PythonFileAnalysis.__init__)."""
 
+    @cached_property
+    def graph_vars(self):
+        """Variables holding a LangGraph graph: assigned a StateGraph /
+        MessageGraph, or a builder method (`.add_node(`) was called on them."""
+        graph_vars = set()
+        for node in ast.walk(self.tree):
+            if isinstance(node, (ast.Assign, ast.AnnAssign)) and isinstance(node.value, ast.Call) \
+                    and _is_graph_class_call(node.value):
+                targets = node.targets if isinstance(node, ast.Assign) else [node.target]
+                graph_vars.update(resolve_identity(t) for t in targets)
+            elif isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute) \
+                    and node.func.attr in _GRAPH_BUILDER_METHODS:
+                graph_vars.add(resolve_identity(node.func.value))
+        graph_vars.discard(None)
+        return graph_vars
+
+    @cached_property
+    def _imports_langgraph(self):
+        """The file imports a LangGraph package (langgraph, langgraph_supervisor, ...)."""
+        return any(module.split(".")[0].startswith(_GRAPH_PACKAGE_PREFIX)
+                   for module in self.import_aliases.values())
+
+    def _is_graph_compile(self, callee):
+        """`x.compile()` where `x` is a graph (graph_vars) or a builder chain
+        (`builder.add_node(...).compile()`). A `.compile(` nested inside a
+        larger callee (`re.compile(p).match(`) is not, and neither is a chain
+        that starts at `StateGraph(...)`: that call is already the agent.
+        In a file that imports LangGraph, `x.compile()` / `self.x.compile()`
+        on a variable that is not an imported module (`re`, `torch`) is a
+        graph built in another function or module; `self.compile()` is the
+        class's own method, whose graph is counted inside it."""
+        if not (isinstance(callee, ast.Attribute) and callee.attr == "compile"):
+            return False
+        node = callee.value
+        if resolve_identity(node) in self.graph_vars:
+            return True
+        if self._imports_langgraph and isinstance(node, (ast.Name, ast.Attribute)) \
+                and _root_name(node) not in self.import_aliases \
+                and not (isinstance(node, ast.Name) and node.id in ("self", "cls")):
+            return True  # a graph built elsewhere (`self.workflow = setup_graph()`)
+        builder = False
+        while isinstance(node, (ast.Call, ast.Attribute)):
+            if isinstance(node, ast.Call):
+                if _is_graph_class_call(node):
+                    return False
+                node = node.func
+            else:
+                builder = builder or node.attr in _GRAPH_BUILDER_METHODS
+                node = node.value
+        return builder
+
     def _match_agent_creation(self, node, func_ctx, callee, call_text, canonical_text, call_frameworks):
         framework = None
         if self.agent_creation is not None:
             framework = match_constructor_text(call_text, self.agent_creation, call_frameworks)
             if framework is None and canonical_text:
                 framework = match_constructor_text(canonical_text, self.agent_creation, call_frameworks)
-            if framework is not None and _is_non_agent_compile_call(callee, self.import_aliases):
-                framework = None
+            if framework in ("LangGraph", "Graph Compile") \
+                    and any(_COMPILE_CALL_RE.search(t) for t in (call_text, canonical_text) if t) \
+                    and not self._is_graph_compile(callee):
+                framework = None  # `.compile(` on something that is not a graph (re, torch, SQL, ...)
         if framework is None and isinstance(callee, ast.Name):
             framework = self.extra_agent_classes.get(callee.id)
         if framework is None:

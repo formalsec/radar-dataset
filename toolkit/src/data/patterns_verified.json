@@ -517,6 +517,9 @@
     "rag_writes": {
       "frameworks": {
         "Agno": [
+          ".add_content(",
+          ".add_contents(",
+          ".load(",
           "Knowledge()",
           "knowledge.add_documents(",
           "knowledge.add_texts("

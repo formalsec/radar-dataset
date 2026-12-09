@@ -8,6 +8,18 @@
 # TODO: extend from real examples.
 store_link_kwargs = ["memory", "vector_store", "vectorstore", "vectorStore", "retriever", "knowledge", "store"]
 
+# Agno keeps its vector databases in agno.vectordb (`LanceDb`, `PgVector`,
+# `Qdrant`, ...): a class from there is a store, framework Agno, backend the
+# class. Python only.
+agno_vectordb_module_regex = '^agno\.vectordb(?:\.|$)'
+
+# Agno wraps a store in a knowledge base: `kb = Knowledge(vector_db=PgVector(...))`,
+# `PDFUrlKnowledgeBase(urls=..., vector_db=db)`. A call from one of these modules
+# given a store in one of these keywords is a handle on that store, so
+# `Agent(knowledge=kb)` links the agent to it and `kb.search(...)` reads it.
+knowledge_modules = ["agno.knowledge"]
+knowledge_store_kwargs = ["vector_db"]
+
 # Accessors that return a handle ON the same store rather than a new object:
 # `collection = client.get_or_create_collection("docs")`, `index = pc.Index("docs")`.
 # The variable they are assigned to inherits the store, so `collection.add(...)`

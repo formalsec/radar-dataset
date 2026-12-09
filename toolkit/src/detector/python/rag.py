@@ -28,6 +28,8 @@ from ..shared.rag import (
     RETRIEVER_METHODS,
     STORE_HANDLE_METHODS,
     STORE_HANDLE_NAMESPACE_METHODS,
+    KNOWLEDGE_MODULES,
+    KNOWLEDGE_STORE_KWARGS,
     STORE_LINK_KWARGS,
     has_sanitizer_nearby,
     integration_store,
@@ -105,14 +107,6 @@ def _py_integration_store(callee, import_aliases):
     return integration_store(module, class_name, method, resolve_module_framework(module))
 
 
-def _extract_store_link(call_node, known_store_vars):
-    """If a store-passing keyword's value is a Name matching a known store
-    variable, return that variable name (the link), else None."""
-    for kw in call_node.keywords:
-        if kw.arg in STORE_LINK_KWARGS and isinstance(kw.value, ast.Name):
-            if kw.value.id in known_store_vars:
-                return kw.value.id
-    return None
 
 
 def _is_write_argument_tainted(call_node, assigns_by_func_and_name, func_ctx):
@@ -213,6 +207,49 @@ class PythonRag:
         for var_name, receiver in wrapped_store_receivers.items():
             if receiver in self.store_ref_by_var:
                 self.store_ref_by_var.setdefault(var_name, self.store_ref_by_var[receiver])
+        self._resolve_knowledge_bases()
+
+    def _store_value(self, node, line):
+        """(framework, ref) of the store an expression is: a store variable
+        (`kb`, `self.kb`), a store created right there (`PgVector(...)`), or a
+        knowledge base wrapping either. None otherwise."""
+        if isinstance(node, ast.Call):
+            entry = self.pending_store_calls.get(id(node))
+            if entry is not None:
+                return entry["framework"], (entry["line"], entry["col"])
+            return self._knowledge_store(node)
+        variable = resolve_identity(node)
+        if variable is None:
+            return None
+        framework, ref = self.store_at(variable, line)
+        return (framework, ref) if framework is not None else None
+
+    def _knowledge_store(self, call_node):
+        """`Knowledge(vector_db=db)` / `PDFUrlKnowledgeBase(vector_db=PgVector(...))`
+        from an Agno knowledge module -> (framework, ref) of the store it wraps."""
+        canonical = canonical_call_text(call_node.func, self.import_aliases) or ""
+        if not canonical.startswith(tuple(m + "." for m in KNOWLEDGE_MODULES)):
+            return None
+        for kw in call_node.keywords:
+            if kw.arg in KNOWLEDGE_STORE_KWARGS:
+                return self._store_value(kw.value, call_node.lineno)
+        return None
+
+    def _resolve_knowledge_bases(self):
+        """`kb = Knowledge(vector_db=...)`: `kb` holds the wrapped store, like a
+        handle (`collection = client.get_collection()`)."""
+        for node in ast.walk(self.tree):
+            if not isinstance(node, ast.Call):
+                continue
+            var_name = self.assign_target_for_call.get(id(node))
+            if not var_name or var_name in self.store_framework_by_var:
+                continue
+            store = self._knowledge_store(node)
+            if store is not None and store[1] is not None:
+                framework, ref = store
+                self.store_framework_by_var[var_name] = framework
+                self.store_ref_by_var[var_name] = ref
+                self.store_history.setdefault(var_name, []).append((ref, framework))
 
     # ------------------------------------------------------------------ #
     # 7. sites
@@ -223,20 +260,25 @@ class PythonRag:
                          self.store_ref_by_var, self.store_history)
 
     def store_agent_links(self):
-        """`Agent(memory=kb)` where `kb` is a known store, local or imported.
-        Runs after the handle pass: `Agent(retriever=r)` with
-        `r = kb.as_retriever()` links the agent to `kb`."""
-        known_store_vars = set(self.store_framework_by_var)
+        """`Agent(memory=kb)` / `Agent(knowledge=self.kb)` where the value is a
+        known store (local or imported) or a handle on one, or a store / Agno
+        knowledge base created right there. Runs after the handle pass:
+        `Agent(retriever=r)` with `r = kb.as_retriever()` links the agent to `kb`."""
         links = []
         for call_id, entry in self.pending_agent_calls.items():
-            linked_store = _extract_store_link(entry["call_node"], known_store_vars)
-            if linked_store is not None:
+            for kw in entry["call_node"].keywords:
+                if kw.arg not in STORE_LINK_KWARGS:
+                    continue
+                store = self._store_value(kw.value, entry["line"])
+                if store is None:
+                    continue
                 links.append({
-                    "store": linked_store,
-                    "store_ref": self.store_at(linked_store, entry["line"])[1],
+                    "store": resolve_identity(kw.value) if not isinstance(kw.value, ast.Call) else None,
+                    "store_ref": store[1],
                     "agent": entry["name"] or self.agent_var_by_call_id.get(call_id),
                     "line": entry["line"],
                 })
+                break
         return links
 
     def write_sites(self):

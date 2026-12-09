@@ -7,6 +7,8 @@ import json
 import subprocess
 import sys
 
+from toolkit.src.incremental_json import repair_and_load
+
 
 def gh_graphql(query):
     p = subprocess.run(["gh", "api", "graphql", "-f", f"query={query}"],
@@ -23,7 +25,7 @@ def gh_graphql(query):
 
 def main():
     scan_path, out_path = sys.argv[1], sys.argv[2]
-    recs = json.load(open(scan_path))
+    recs = repair_and_load(scan_path)  # also reads a .gz scan
     names = [r["repo_name"] for r in recs if r.get("status") == "scanned"]
 
     try:

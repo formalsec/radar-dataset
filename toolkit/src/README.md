@@ -90,15 +90,18 @@ The Markdown files in `src/patterns/` are the human-readable detection rules:
 
 ### `output/scan_results/`
 
-Contains timestamped scan snapshots and their metadata sidecars. Only the scan the paper reports is committed: `s2_v4_merged.json.gz`, the S2 corpus (1,867 repositories) scanned on 2026-12-08, gzipped. `aggregate.py`, `merge_shards.py` and `make_figures.py` read `.gz` files directly; everything else here is git-ignored. Scan JSON files are arrays of repository records. A scanned record typically includes repository identity, declared frameworks, status/error, scan time, file counts, `radar_summary`, `other_findings`, and framework comparison data.
+Contains timestamped scan snapshots and their metadata sidecars. Only the scan the paper reports is committed: `s2_v5_merged.json.gz`, the S2 corpus (1,867 repositories; 1,852 scanned, 15 no longer on GitHub) scanned on 2026-12-09, gzipped. `aggregate.py`, `merge_shards.py` and `make_figures.py` read `.gz` files directly; everything else here is git-ignored. Scan JSON files are arrays of repository records. A scanned record typically includes repository identity, declared frameworks, status/error, scan time, file counts, `radar_summary`, `other_findings`, and framework comparison data.
 
 Every confirmed element is listed once, in `radar_summary`, with its evidence: `agent_evidence`, `custom_agent_evidence`, `store_evidence`, `rag_interaction_evidence`, `tool_definition_sites`, `tool_interaction_evidence`, `tool_definition_evidence` (unconfirmed tool-definition markers) and `skill_evidence`. `other_findings` holds what is not counted anywhere else: calls on agents (`call`) and the unconfirmed markers for hand-rolled tool registrations (`tool_use` with no framework) and agent abstractions (`agent_marker`).
 
 Important `radar_summary` fields include agent counts and evidence, tool counts and evidence, skill counts, confirmed tool definitions, RAG presence, shared stores, RAG readers/writers, and unsanitized writes.
 
+A LangGraph graph is one agent: its `StateGraph(...)` / `MessageGraph(...)` call, or its `.compile()` when the graph was built elsewhere (`graph_classes`, `graph_builder_methods` and `graph_package_prefix` in `patterns/terms/agents.toml`). `x.compile()` counts only when `x` is a graph variable, a builder chain (`builder.add_node(...).compile()`), or any variable in a file that imports a LangGraph package; `re.compile`, `torch.compile`, SQLAlchemy and other `.compile(` calls are not agents. In JS/TS the file must import LangGraph or a `StateGraph`. Compiles the scanner cannot tie to a `StateGraph` are reported under the `Graph Compile` framework.
+
 Stores are reported per instance:
 
 - `n_stores` and `store_evidence`: one entry per store creation, identified as `file:line:column`, with its framework, `backend`, `n_writes`, `n_reads`, the agents it is linked to, and a `role` (`read_write`, `write_only`, `read_only`, `unused`). A store that is written but never read is a log or sink rather than retrieval memory.
+- An Agno knowledge base (`Knowledge(vector_db=PgVector(...))` from `agno.knowledge`) is the store it wraps: `.load(...)` / `.add_content(...)` on it are writes, `.search(...)` a read, and `Agent(knowledge=kb)` links the store to that agent. Agno classes count as stores only when imported from `agno.vectordb`.
 - `framework` is the framework whose API creates the store and `backend` the store itself: `chromadb.PersistentClient(...)` is Chroma/Chroma, `Chroma(...)` or `FAISS.from_documents(...)` imported from `langchain_community.vectorstores` is LangChain/Chroma or LangChain/FAISS. Integration stores like the latter are recognised by the module they are imported from (`vectorstores`, `vector_stores`, `langchain_chroma`, `@langchain/pinecone`, ...).
 - `store_frameworks`, `store_backends`, `rag_write_frameworks`, `rag_read_frameworks`: the frameworks and backends of the stores created, written, and read.
 - `n_stores_written`, `n_stores_read`: how many distinct stores are written and read.
@@ -125,7 +128,7 @@ Files ending in `.meta.json` contain provenance and progress information such as
 
 ### `output/aggregate_results/`
 
-Contains summaries created by `aggregate.py`. The committed `s2_v4*` files are built from `s2_v4_merged.json.gz` without `--require-instantiation`; `output/figures/` holds the charts `analysis/make_figures.py` makes from the same scan.
+Contains summaries created by `aggregate.py`. The committed `s2_v5*` files are built from `s2_v5_merged.json.gz` without `--require-instantiation`; `output/figures/` holds the charts `analysis/make_figures.py` and `analysis/make_adoption_figures.py` make from the same scan (the latter also needs the repositories' creation dates, from `analysis/fetch_created.py`).
 
 - `app_corpus_totals*.json`: corpus-wide totals for scanned/failed repositories, agents, tools, skills, stores, RAG repositories, and related counts, plus `distributions` (for each count, how many repositories have each value), ready for histograms.
 - `out*.csv`: one row per counted repository with `repo_name`, `repo_url`, `stars`, `n_agents`, `n_custom_agents`, `n_tools`, `n_skills`, `n_tool_definition_markers`, `has_rag`, `n_stores`, the RAG and tool interaction counts (`n_rag_writes`, `n_rag_reads`, `n_rag_interactions`, `n_tool_definitions`, `n_tool_interactions`, `n_tool_bindings`, `n_tool_invocations`, `n_mcp_tool_calls`), and `passes_instantiation_filter`. This is the file to build per-repository charts from.

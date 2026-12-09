@@ -133,7 +133,7 @@ Run everything inside `nix-shell` (it provides tree-sitter; without it every
 JS/TS file would be skipped, so the scanner refuses to start).
 
 ```bash
-# fast: 22 tiny fixtures, ~0.1 s
+# fast: 25 tiny fixtures, ~0.1 s
 python -m unittest discover -s toolkit/tests -t .
 
 # the change is meant to alter output: regenerate and read the diff
