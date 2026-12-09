@@ -8,6 +8,140 @@
   "total_n_custom_agents": 175,
   "total_n_tools": 9560,
   "total_n_skills": 10340,
+  "total_n_skills_project": 6699,
+  "total_n_skills_coding_assistant": 3280,
+  "total_n_skills_docs": 361,
+  "total_n_distinct_skill_contents": 9588,
+  "total_n_skills_unique": 9968,
+  "total_n_skills_shared": 372,
+  "n_skill_contents_shared": 159,
+  "most_shared_skills": [
+    {
+      "name": "web-design-guidelines",
+      "sha256": "49ddc69a3e2d5eff445c669cb687f6e6b477796284f35015fb48eb65ef609a08",
+      "n_repos": 6
+    },
+    {
+      "name": "pdf",
+      "sha256": "f2eecd1fff4eaf3a77a318cedd8f4138723273b87c5f31a896acdbd751ba3db4",
+      "n_repos": 5
+    },
+    {
+      "name": "webapp-testing",
+      "sha256": "e0a7a625dd8e88ff1a7ab51aaeae3da902d82a5bc9dc668e4478fa594dda96be",
+      "n_repos": 5
+    },
+    {
+      "name": "xlsx",
+      "sha256": "be901656b5dd7eef3815e682241583027827c0ed5e875bb5118eb1c889762e45",
+      "n_repos": 5
+    },
+    {
+      "name": "skill-creator",
+      "sha256": "79affa03d7b1c159bc2e72cd96b06b34ee78fc9ca18f69ea33dc6cec0ea604a3",
+      "n_repos": 5
+    },
+    {
+      "name": "frontend-design",
+      "sha256": "6cc26ebc78673680cb3960e10192dcbd7c4dff74e7da9a13f1c343e2cc86121b",
+      "n_repos": 5
+    },
+    {
+      "name": "mcp-builder",
+      "sha256": "c0bd02483acbb365fbbc2370e6b68beba048e5267398a27ceb7332f6cc29b008",
+      "n_repos": 4
+    },
+    {
+      "name": "skill-creator",
+      "sha256": "c08c99c48c17362743b8fc4bca846d1bab882ea6c9919771da2d4fe2dffa4609",
+      "n_repos": 4
+    },
+    {
+      "name": "pptx",
+      "sha256": "b6f25545bfb358739f1532f793458b5dbc87ee009933cb7c306b2d951ab6617f",
+      "n_repos": 4
+    },
+    {
+      "name": "docx",
+      "sha256": "0bd90681fcab2e282025ee14acf508b60bbd6c41ac6c3bf83c0dc14d52c37933",
+      "n_repos": 4
+    },
+    {
+      "name": "redesign-existing-projects",
+      "sha256": "da0ff10c094fa8c1f298c51f3c4945b4d0b5b1485a60a44700afb11b8485f744",
+      "n_repos": 3
+    },
+    {
+      "name": "frontend-design",
+      "sha256": "c3d0d3ea592ad4f01215009a7ebcf7b7d948f568c15dd77e24ff7172c8643f2b",
+      "n_repos": 3
+    },
+    {
+      "name": "vercel-react-best-practices",
+      "sha256": "67bc4b5b41ae8f62d72691f9e3111e00aaf72e504bad3c4390d85c290fb7a5af",
+      "n_repos": 3
+    },
+    {
+      "name": "web-design-guidelines",
+      "sha256": "655293d54b68c4e0f82f92c251c63ab4f5abdc58c922d89ed1cab85ba2193b87",
+      "n_repos": 3
+    },
+    {
+      "name": "skill-creator",
+      "sha256": "4e99a9fbce7d5ccd0cbc7becba093253d7d1fc9aa20fbdc5239765fceee8a673",
+      "n_repos": 3
+    },
+    {
+      "name": "theme-factory",
+      "sha256": "366ee55d92407128fd5f05871d9a6135bfe6fad2146ec2652edf99fc0b0d177b",
+      "n_repos": 3
+    },
+    {
+      "name": "effect",
+      "sha256": "2b49f8b1e9c7dbd980f6ef3a76455b23626305da463c2ea7ee249c81216741b1",
+      "n_repos": 3
+    },
+    {
+      "name": "codebase-design",
+      "sha256": "09f76108795a6bb5b07ecbd4fbf62079545fc2fa0ee326ce016bf6abe81eb68f",
+      "n_repos": 3
+    },
+    {
+      "name": "content-strategy",
+      "sha256": "ff993de0655b83733fd0d37156fbef1aa233a8645b31cbeaad1049f80607b712",
+      "n_repos": 2
+    },
+    {
+      "name": "llama-cpp",
+      "sha256": "ff5de52a8622dd1f9c8cd648b4cb439ab3747c9d4f73d048892ce3b78a1b6009",
+      "n_repos": 2
+    },
+    {
+      "name": "markdown-viewer",
+      "sha256": "fe5612cb9363aa0ac516c494a192c3d3fd63fca6677a97281c0e73c7f5b325de",
+      "n_repos": 2
+    },
+    {
+      "name": "design-taste-frontend",
+      "sha256": "fc6760a09148f089f8c9343ef6869081817f1555de40872335a4927d2a790154",
+      "n_repos": 2
+    },
+    {
+      "name": "antigravity-cli",
+      "sha256": "f81034bfc9dcc3d1505cff2c08a6f791c5037f3d0e029343e51c807d0c529481",
+      "n_repos": 2
+    },
+    {
+      "name": "web-scraping",
+      "sha256": "f5ae27672baebc1b4997b4506d879eddeca78cc99cf338a7d694c02761f7f080",
+      "n_repos": 2
+    },
+    {
+      "name": "spike",
+      "sha256": "f53504b474c11bc9198501ba4003ccc742b1b223e7e44fe5031930258e6d9c2e",
+      "n_repos": 2
+    }
+  ],
   "repos_with_at_least_1_agent": 834,
   "repos_with_at_least_1_tool": 539,
   "repos_with_at_least_1_skill": 464,
